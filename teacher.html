@@ -81,7 +81,7 @@ async function recView(){
     <div class="st" id="s_${k}">${hasAudio(k)?'✅ 已有發音':'尚未錄音'}</div>
     <div class="acts"><button class="b rec" data-a="rec" data-k="${k}">🎙️ 錄音</button><button class="b sec" data-a="play" data-k="${k}" ${hasAudio(k)?'':'disabled'}>🔊 試聽</button>
     <button class="b" data-a="save" data-k="${k}" style="display:none">☁️ 儲存</button><button class="b sec" data-a="del" data-k="${k}" ${hasAudio(k)?'':'style="display:none"'}>🗑️</button></div></div>`;
-  $("#g").outerHTML = `<div id="g">${THEMES.map(t=>`<h2>${t.icon} ${esc(t.name)}（${t.words.filter(hasAudio).length}/${t.words.length} 已錄）</h2><div class="grid">${t.words.map(card).join("")}</div>`).join("")}</div>`;
+  $("#g").outerHTML = `<div id="g">${THEMES.filter(t=>t.words.length).map(t=>`<h2>${t.icon} ${esc(t.name)}（${t.words.filter(hasAudio).length}/${t.words.length} 已錄）</h2><div class="grid">${t.words.map(card).join("")}</div>`).join("")}</div>`;
   const pending = {};
   $("#g").onclick = async e=>{
     const b = e.target.closest("button"); if(!b) return;
