@@ -75,12 +75,13 @@ function main(tab){
 /* ---------- 錄音 ---------- */
 let rec = null, recKey = null;
 async function recView(){
-  $("#m").innerHTML = `<p class="tip">按「🎙️ 錄音」→ 清楚唸出單字 → 按「⏹️ 停止」→ 試聽 → 滿意就按「☁️ 儲存」。頭尾的空白會自動剪掉，存好後學生的平板會播放這個發音。</p><div class="grid" id="g">載入中…</div>`;
+  $("#m").innerHTML = `<p class="tip">按「🎙️ 錄音」→ 清楚唸出單字 → 按「⏹️ 停止」→ 試聽 → 滿意就按「☁️ 儲存」。頭尾的空白會自動剪掉，存好後學生的平板會播放這個發音。</p><div id="g">載入中…</div>`;
   await loadAudio();
-  $("#g").innerHTML = KEYS.map(k=>`<div class="wc ${hasAudio(k)?'has':''}" id="c_${k}">${svgOf(k)}<div class="w word">${k}</div><div class="z">${A[k].zh}</div>
+  const card = k=>`<div class="wc ${hasAudio(k)?'has':''}" id="c_${k}">${svgOf(k)}<div class="w word">${k}</div><div class="z">${A[k].zh}</div>
     <div class="st" id="s_${k}">${hasAudio(k)?'✅ 已有發音':'尚未錄音'}</div>
     <div class="acts"><button class="b rec" data-a="rec" data-k="${k}">🎙️ 錄音</button><button class="b sec" data-a="play" data-k="${k}" ${hasAudio(k)?'':'disabled'}>🔊 試聽</button>
-    <button class="b" data-a="save" data-k="${k}" style="display:none">☁️ 儲存</button><button class="b sec" data-a="del" data-k="${k}" ${hasAudio(k)?'':'style="display:none"'}>🗑️</button></div></div>`).join("");
+    <button class="b" data-a="save" data-k="${k}" style="display:none">☁️ 儲存</button><button class="b sec" data-a="del" data-k="${k}" ${hasAudio(k)?'':'style="display:none"'}>🗑️</button></div></div>`;
+  $("#g").outerHTML = `<div id="g">${THEMES.map(t=>`<h2>${t.icon} ${esc(t.name)}（${t.words.filter(hasAudio).length}/${t.words.length} 已錄）</h2><div class="grid">${t.words.map(card).join("")}</div>`).join("")}</div>`;
   const pending = {};
   $("#g").onclick = async e=>{
     const b = e.target.closest("button"); if(!b) return;
@@ -101,7 +102,7 @@ async function recView(){
     if (a==="play"){ if (pending[k]) playUrl("data:audio/wav;base64,"+pending[k]); else play(k); }
     if (a==="save"){
       b.disabled = true; st.textContent = "上傳中…";
-      try { await api("saveAudio",{pw, key:k, b64:pending[k]}); AUDIO[k] = pending[k]; delete pending[k]; b.style.display="none"; b.disabled=false; btn("del").style.display=""; card.classList.add("has"); st.textContent="✅ 已儲存到資料庫"; }
+      try { await api("saveAudio",{pw, key:k, zh:A[k].zh, b64:pending[k]}); AUDIO[k] = pending[k]; delete pending[k]; b.style.display="none"; b.disabled=false; btn("del").style.display=""; card.classList.add("has"); st.textContent="✅ 已儲存到資料庫"; }
       catch(err){ b.disabled=false; st.textContent = "⚠️ " + err.message; if (/密碼/.test(err.message)) loginView(err.message); }
     }
     if (a==="del"){

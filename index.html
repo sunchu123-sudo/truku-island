@@ -4,764 +4,513 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>太魯閣族語學習島｜動物路線闖關</title>
+<title>太魯閣族語學習島</title>
 <link rel="stylesheet" href="font.css">
 <style>
-:root{--u:max(1vw,13px);--brown:#6b4423;--cream:#fdf6e2;--green:#6b8f4e;--gold:#ffd25e}
+/* VOICE 溫暖、童趣的部落小島　IDEA 和社會學習島同一套低多邊形 3D 島　PICTURE 山林島＋石板闖關路＋3D 動物
+   COLOUR 海藍、草綠、太魯閣紅 #a3262a、奶油白卡片　TYPE Noto Sans TC＋Comic Relief（族語）　LAYOUT 全螢幕 3D，左上標題卡、右上進度、下方提示 */
+:root{--u:max(1vw,13px);--red:#a3262a;--cream:#fbf5e8;--brown:#5a3a1a;--ink:#3e2a16;--gold:#f6c343;--green:#2f7a4f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#2f3a2c;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#4a2e14;overflow:hidden;-webkit-user-select:none;user-select:none}
-#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#wrap{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh)}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fd3f0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .word{font-family:"Comic Relief","Comic Sans MS","Chalkboard SE",sans-serif;font-weight:700}
-#panel{position:absolute;left:1.4%;top:2.2%;width:23.5%;background:rgba(253,246,226,.96);border:calc(var(--u)*.25) solid var(--brown);border-radius:calc(var(--u)*1);padding:.8% 1%;box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.15)}
-#turn{font-size:calc(var(--u)*1.25);font-weight:900;margin-bottom:calc(var(--u)*.4)}
-#teams{display:flex;flex-direction:column;gap:calc(var(--u)*.25);margin-bottom:calc(var(--u)*.5)}
-.team{display:flex;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*.95);padding:calc(var(--u)*.15) calc(var(--u)*.4);border-radius:calc(var(--u)*.5)}
-.team.active{background:#fff1b8;outline:calc(var(--u)*.15) solid #e0a83a}
-.dot{width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--brown);flex:none}
-.team .nm{flex:1;font-weight:700}.team .st{font-weight:900;color:#b5741e}
-.row{display:flex;gap:calc(var(--u)*.5);align-items:center}
-button{font-family:inherit;cursor:pointer;border:calc(var(--u)*.18) solid var(--brown);border-radius:calc(var(--u)*.7);background:var(--gold);color:#4a2e14;font-weight:900;font-size:calc(var(--u)*1);padding:calc(var(--u)*.4) calc(var(--u)*.9);box-shadow:0 calc(var(--u)*.25) 0 #b5741e;touch-action:manipulation}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 #b5741e}
-button.sec{background:#fdf6e2;box-shadow:0 calc(var(--u)*.25) 0 #c9a46e}
-button.green{background:#9fd27a;box-shadow:0 calc(var(--u)*.25) 0 #5d8c3e}
-button.red{background:#f4a0a0;box-shadow:0 calc(var(--u)*.25) 0 #b85c5c}
-button:disabled{opacity:.45;cursor:not-allowed}
-#dice{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border:calc(var(--u)*.2) solid var(--brown);border-radius:calc(var(--u)*.7);background:#fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--u)*.35);flex:none}
-#dice i{border-radius:50%;margin:calc(var(--u)*.12)}#dice i.on{background:#c0392b}
+#title{position:fixed;left:14px;top:12px;background:var(--cream);border-radius:16px;padding:10px 16px 12px;box-shadow:0 4px 0 rgba(0,0,0,.12);border-bottom:6px solid var(--red);background-image:linear-gradient(var(--cream),var(--cream));max-width:calc(100vw - 28px)}
+#title h1{margin:0;font-size:calc(var(--u)*1.9);color:var(--red);letter-spacing:.06em;line-height:1.15}
+#title small{font-size:calc(var(--u)*.85);color:#7a5a3a}
+#bar{position:fixed;left:14px;top:calc(var(--u)*6.6);display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)}
+.pill{font:inherit;font-weight:800;font-size:calc(var(--u)*1);border:0;border-radius:999px;padding:calc(var(--u)*.55) calc(var(--u)*1.1);background:var(--cream);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;min-height:40px}
+.pill.red{background:var(--red);color:#fff}.pill.green{background:var(--green);color:#fff}.pill.brown{background:#8a5a2b;color:#fff}.pill.gold{background:var(--gold)}
+#hud{position:fixed;right:14px;top:12px;background:rgba(251,245,232,.96);border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 rgba(0,0,0,.12);min-width:min(300px,46vw)}
+#turn{font-weight:900;font-size:calc(var(--u)*1.15);margin-bottom:6px}
+#teams{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.team{display:flex;align-items:center;gap:6px;font-size:calc(var(--u)*.95);padding:3px 8px;border-radius:10px}
+.team.active{background:#fff1b8;outline:2px solid #e0a83a}
+.dot{width:1.1em;height:1.1em;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--brown);flex:none}
+.team .nm{flex:1;font-weight:800}.team .st{font-weight:900;color:#b5741e}
+.row{display:flex;gap:8px;align-items:center}
+#dice{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border:3px solid var(--brown);border-radius:12px;background:#fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;flex:none}
+#dice i{border-radius:50%;margin:2px}#dice i.on{background:var(--red)}
 #dice.roll{animation:shake .5s infinite}
 @keyframes shake{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
-#rollBtn{font-size:calc(var(--u)*1.25);flex:1}
-#tools{position:absolute;right:1.2%;top:2.2%;display:flex;gap:calc(var(--u)*.4)}
-#tools button{font-size:calc(var(--u)*.85);padding:calc(var(--u)*.3) calc(var(--u)*.6)}
-#net{position:absolute;right:1.2%;bottom:1.2%;font-size:calc(var(--u)*.75);background:rgba(253,246,226,.9);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.2) calc(var(--u)*.6)}
-#mask{position:absolute;inset:0;background:rgba(40,30,15,.5);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;z-index:10}
+button.b{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:12px;background:var(--gold);color:var(--ink);font-size:calc(var(--u)*1.05);padding:calc(var(--u)*.55) calc(var(--u)*1);box-shadow:0 4px 0 #b5741e;touch-action:manipulation;min-height:44px}
+button.b:active{transform:translateY(2px);box-shadow:0 2px 0 #b5741e}
+button.b.sec{background:#fff;box-shadow:0 4px 0 #d9c7a3}button.b.green{background:#8fd16a;box-shadow:0 4px 0 #4f8a35}button.b.red{background:#f4a0a0;box-shadow:0 4px 0 #b85c5c}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+#rollBtn{flex:1;font-size:calc(var(--u)*1.2)}
+#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(251,245,232,.94);border-radius:999px;padding:6px 16px;font-size:calc(var(--u)*.85);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.1);max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#net{position:fixed;left:14px;bottom:12px;font-size:calc(var(--u)*.75);background:rgba(251,245,232,.9);border-radius:10px;padding:4px 10px}
+#mask{position:fixed;inset:0;background:rgba(30,40,40,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:10}
 #mask.show{display:flex}
-#card{background:var(--cream);border:calc(var(--u)*.35) solid var(--brown);border-radius:calc(var(--u)*1.5);width:min(94%,calc(var(--u)*56));max-height:96%;overflow:auto;padding:calc(var(--u)*1.4) calc(var(--u)*2);text-align:center;box-shadow:0 calc(var(--u)*.6) 0 rgba(0,0,0,.2);animation:pop .25s}
-@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-#card h2{margin:calc(var(--u)*.2) 0 calc(var(--u)*.6);font-size:calc(var(--u)*2)}
-#card .sub{font-size:calc(var(--u)*1.2);color:#7a5a3a;margin-bottom:calc(var(--u)*.8)}
+#card{background:var(--cream);border-radius:22px;border-bottom:8px solid var(--red);width:min(94vw,calc(var(--u)*56));max-height:94vh;overflow:auto;padding:calc(var(--u)*1.3) calc(var(--u)*1.8);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .25s}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+#card h2{margin:4px 0 10px;font-size:calc(var(--u)*1.9);color:var(--red)}
+#card .sub{font-size:calc(var(--u)*1.15);color:#7a5a3a;margin-bottom:10px}
 .big{width:calc(var(--u)*11);height:calc(var(--u)*9);margin:0 auto;display:block}
-.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*.9);margin:calc(var(--u)*1) 0}
-.opt{background:#fff;border:calc(var(--u)*.22) solid #c9a46e;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.6);cursor:pointer;font-size:calc(var(--u)*1.6);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(var(--u)*5);transition:.15s}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
+.opt{background:#fff;border:3px solid #e2d3b2;border-radius:16px;padding:8px;cursor:pointer;font-size:calc(var(--u)*1.6);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(var(--u)*5);transition:.15s}
 .opt svg{width:calc(var(--u)*6);height:calc(var(--u)*5)}
-.opt.ok{background:#d8f2c4;border-color:#5d8c3e}.opt.bad{background:#f8d0d0;border-color:#b85c5c}.opt.dim{opacity:.45;pointer-events:none}
-.opt.pick{background:#fff1b8;border-color:#e0a83a}
-.msg{font-size:calc(var(--u)*1.5);font-weight:900;min-height:calc(var(--u)*2);margin:calc(var(--u)*.4) 0}
-.msg.ok{color:#3d7a2a}.msg.bad{color:#b33}
-.hint{display:flex;gap:calc(var(--u)*1);justify-content:center;margin:calc(var(--u)*.8) 0;flex-wrap:wrap}
-.hint .h{background:#fff;border:calc(var(--u)*.2) solid #c9a46e;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.4);width:calc(var(--u)*9);cursor:pointer;position:relative}
-.hint .h svg{width:calc(var(--u)*7);height:calc(var(--u)*5.6)}
-.hint .h .w{font-size:calc(var(--u)*1.3);visibility:hidden}.hint.rev .h .w{visibility:visible}
-.hint .h.ok{background:#d8f2c4;border-color:#5d8c3e}.hint .h.bad{background:#f8d0d0;border-color:#b85c5c}
-.hint .h b{position:absolute;top:-.6em;left:-.4em;background:#6b8f4e;color:#fff;border-radius:50%;width:1.6em;height:1.6em;line-height:1.6em;font-size:calc(var(--u)*1)}
-.seqw{display:flex;gap:calc(var(--u)*.8);justify-content:center;flex-wrap:wrap}
-.seqw span{font-size:calc(var(--u)*1.8);background:#fff;border:calc(var(--u)*.18) dashed #c9a46e;border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.2) calc(var(--u)*.8)}
-.seqw span.done{background:#d8f2c4;border-style:solid;border-color:#5d8c3e}
-.secret{background:#4a2e14;color:#fdf6e2;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1);font-size:calc(var(--u)*2);font-weight:900;margin:calc(var(--u)*.8) auto;width:70%;cursor:pointer}
-.btns{display:flex;gap:calc(var(--u)*1);justify-content:center;margin-top:calc(var(--u)*1);flex-wrap:wrap}
-.btns button{font-size:calc(var(--u)*1.3);padding:calc(var(--u)*.6) calc(var(--u)*1.4)}
-.wordbig{font-size:calc(var(--u)*3.4);margin:calc(var(--u)*.2) 0}
+.opt.ok{background:#d8f2c4;border-color:#4f8a35}.opt.bad{background:#f8d0d0;border-color:#b85c5c}.opt.dim{opacity:.45;pointer-events:none}
+.msg{font-size:calc(var(--u)*1.4);font-weight:900;min-height:1.6em;margin:6px 0}
+.msg.ok{color:#2f7a2a}.msg.bad{color:#b33}
+.hintrow{display:flex;gap:12px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.hintrow .h{background:#fff;border:3px solid #e2d3b2;border-radius:16px;padding:6px;width:calc(var(--u)*9);cursor:pointer;position:relative}
+.hintrow .h svg{width:calc(var(--u)*7);height:calc(var(--u)*5.6)}
+.hintrow .h .w{font-size:calc(var(--u)*1.3);visibility:hidden}.hintrow.rev .h .w{visibility:visible}
+.hintrow .h.ok{background:#d8f2c4;border-color:#4f8a35}.hintrow .h.bad{background:#f8d0d0;border-color:#b85c5c}
+.hintrow .h b{position:absolute;top:-.6em;left:-.4em;background:var(--green);color:#fff;border-radius:50%;width:1.6em;height:1.6em;line-height:1.6em}
+.seqw{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.seqw span{font-size:calc(var(--u)*1.8);background:#fff;border:3px dashed #e2d3b2;border-radius:12px;padding:2px 12px}
+.seqw span.done{background:#d8f2c4;border-style:solid;border-color:#4f8a35}
+.secret{background:var(--brown);color:var(--cream);border-radius:16px;padding:14px;font-size:calc(var(--u)*1.8);font-weight:900;margin:10px auto;width:75%;cursor:pointer}
+.btns{display:flex;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.btns button.b{font-size:calc(var(--u)*1.25)}
+.wordbig{font-size:calc(var(--u)*3.4);margin:2px 0}
 .zhbig{font-size:calc(var(--u)*1.8);font-weight:900;color:#7a5a3a}
-input.tn{font-family:inherit;font-size:calc(var(--u)*1.2);padding:calc(var(--u)*.3) calc(var(--u)*.5);border:2px solid #c9a46e;border-radius:calc(var(--u)*.5);width:calc(var(--u)*12)}
-.setupTeams{display:flex;flex-direction:column;gap:calc(var(--u)*.5);align-items:center;margin:calc(var(--u)*.8) 0}
-.cnt button{font-size:calc(var(--u)*1.3);margin:0 calc(var(--u)*.2)}.cnt button.sel{background:#9fd27a}
-.rank{font-size:calc(var(--u)*1.6);margin:calc(var(--u)*.3) 0}
-.rec{display:flex;gap:calc(var(--u)*.6);justify-content:center;align-items:center;margin-top:calc(var(--u)*.8);font-size:calc(var(--u)*1);color:#7a5a3a;flex-wrap:wrap}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2);margin:calc(var(--u)*1.2) 0}
-.mode{background:#fff;border:calc(var(--u)*.25) solid #c9a46e;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.2);cursor:pointer}
+.rec{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:calc(var(--u)*1);color:#7a5a3a;flex-wrap:wrap}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*13),1fr));gap:12px;margin:10px 0}
+.theme{background:#fff;border:3px solid #e2d3b2;border-radius:18px;padding:12px;cursor:pointer;position:relative}
+.theme.sel{border-color:var(--red);background:#fff5e6}
+.theme .ic{font-size:calc(var(--u)*2.6)}.theme b{display:block;font-size:calc(var(--u)*1.3)}.theme small{color:#7a5a3a}
+.theme.soon{opacity:.55;cursor:default;border-style:dashed}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.mode{background:#fff;border:3px solid #e2d3b2;border-radius:18px;padding:14px;cursor:pointer}
 .mode:active{transform:scale(.98)}
-.mode .ic{font-size:calc(var(--u)*3.4)}.mode h3{margin:calc(var(--u)*.3) 0;font-size:calc(var(--u)*1.6)}.mode p{margin:0;font-size:calc(var(--u)*1);color:#7a5a3a}
-.names{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7);margin:calc(var(--u)*1) 0}
-.names button{font-size:calc(var(--u)*1.3);padding:calc(var(--u)*.8) calc(var(--u)*.4);background:#fff;box-shadow:0 calc(var(--u)*.25) 0 #c9a46e}
+.mode .ic{font-size:calc(var(--u)*3)}.mode h3{margin:4px 0;font-size:calc(var(--u)*1.5)}.mode p{margin:0;font-size:calc(var(--u)*.95);color:#7a5a3a}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.names button{font:inherit;font-weight:900;font-size:calc(var(--u)*1.3);padding:12px 6px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #d9c7a3;cursor:pointer}
 .names button small{display:block;font-size:.7em;color:#8a6a44}
-.pin{display:flex;gap:calc(var(--u)*.6);justify-content:center;margin:calc(var(--u)*.6) 0}
-.pin i{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;border:calc(var(--u)*.2) solid var(--brown);background:#fff}.pin i.on{background:#6b8f4e}
-.pad{display:grid;grid-template-columns:repeat(3,calc(var(--u)*6));gap:calc(var(--u)*.6);justify-content:center}
-.pad button{font-size:calc(var(--u)*2);padding:calc(var(--u)*.6) 0;background:#fff;box-shadow:0 calc(var(--u)*.25) 0 #c9a46e}
-.letters{display:flex;gap:calc(var(--u)*.6);justify-content:center;flex-wrap:wrap;margin:calc(var(--u)*.8) 0}
-.letters button{font-family:"Comic Relief","Comic Sans MS",sans-serif;font-size:calc(var(--u)*2);width:calc(var(--u)*4.4);padding:calc(var(--u)*.4) 0;background:#fff;box-shadow:0 calc(var(--u)*.25) 0 #c9a46e}
-.spell{font-size:calc(var(--u)*3);min-height:calc(var(--u)*4.6);letter-spacing:.12em;border-bottom:calc(var(--u)*.25) dashed #c9a46e;display:inline-block;min-width:50%;padding:0 calc(var(--u)*1)}
-.hit{cursor:pointer}
-.tok{transition:transform .28s ease}
-.sample{font-size:calc(var(--u)*.9);color:#b5741e}
+.pin{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.pin i{width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:50%;border:3px solid var(--brown);background:#fff}.pin i.on{background:var(--green)}
+.pad{display:grid;grid-template-columns:repeat(3,calc(var(--u)*6));gap:10px;justify-content:center}
+.pad button{font:inherit;font-weight:900;font-size:calc(var(--u)*2);padding:8px 0;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #d9c7a3;cursor:pointer}
+.letters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.letters button{font-family:"Comic Relief","Comic Sans MS",sans-serif;font-weight:700;font-size:calc(var(--u)*2);width:calc(var(--u)*4.4);padding:6px 0;border:0;border-radius:12px;background:#fff;box-shadow:0 4px 0 #d9c7a3;cursor:pointer}
+.letters button:disabled{opacity:.3}
+.spell{font-size:calc(var(--u)*3);min-height:1.5em;letter-spacing:.12em;border-bottom:4px dashed #e2d3b2;display:inline-block;min-width:50%;padding:0 12px}
+input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px solid #e2d3b2;border-radius:10px;width:calc(var(--u)*12)}
+.setupTeams{display:flex;flex-direction:column;gap:8px;align-items:center;margin:10px 0}
+.cnt button.sel{background:#8fd16a}
+.rank{font-size:calc(var(--u)*1.5);margin:4px 0}
+.sample{font-size:calc(var(--u)*.85);color:#b5741e}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#7fd3f0;font-size:20px;font-weight:900;color:#fff;z-index:20;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+@media (max-width:700px){#hud{top:auto;bottom:50px;right:10px;min-width:0;width:calc(100vw - 20px)}#bar{top:auto;bottom:calc(50px + 140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="stage"><div id="wrap">
-<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet">
-<defs>
-<filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
-  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
-</filter>
-<filter id="roughBig" x="-5%" y="-5%" width="110%" height="110%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="9" result="n"/>
-  <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
-</filter>
-<filter id="paper" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="2" result="t"/>
-  <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.2  0 0 0 0.10 0"/>
-</filter>
-<filter id="wash" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="5" result="t"/>
-  <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.95  0 0 0 0.22 0"/>
-</filter>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#bfe0e2"/><stop offset=".55" stop-color="#e4f0dc"/><stop offset="1" stop-color="#f3ecd0"/>
-</linearGradient>
-<radialGradient id="glow"><stop offset="0" stop-color="#fff3a0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient>
-<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff4f8"/><stop offset="1" stop-color="#9fd2e2"/></linearGradient>
-</defs>
-<rect width="1920" height="1080" fill="url(#sky)"/>
-<circle cx="1690" cy="120" r="58" fill="#fff0b0" stroke="#f0c860" stroke-width="3" filter="url(#rough)"/>
-
-<g filter="url(#rough)" fill="#fffdf6" stroke="#b9c9c6" stroke-width="2" opacity=".95">
-<path d="M174.0,150 C163.0,121.4 200.4,112.6 213.6,125.8 C224.6,95.0 273.0,99.4 273.0,128.0
-C301.6,117.0 321.4,145.6 301.6,150 Z"/></g>
-<g filter="url(#rough)" fill="#fffdf6" stroke="#b9c9c6" stroke-width="2" opacity=".95">
-<path d="M1402.0,95 C1394.0,74.2 1421.2,67.8 1430.8,77.4 C1438.8,55.0 1474.0,58.199999999999996 1474.0,79.0
-C1494.8,71.0 1509.2,91.8 1494.8,95 Z"/></g>
-<g filter="url(#rough)" fill="#fffdf6" stroke="#b9c9c6" stroke-width="2" opacity=".95">
-<path d="M1778.0,230 C1771.0,211.8 1794.8,206.2 1803.2,214.6 C1810.2,195.0 1841.0,197.8 1841.0,216.0
-C1859.2,209.0 1871.8,227.2 1859.2,230 Z"/></g>
-<g filter="url(#rough)" fill="#fffdf6" stroke="#b9c9c6" stroke-width="2" opacity=".95">
-<path d="M524.0,250 C518.0,234.4 538.4,229.6 545.6,236.8 C551.6,220.0 578.0,222.4 578.0,238.0
-C593.6,232.0 604.4,247.6 593.6,250 Z"/></g>
-<path d="M-40.7,346.7 Q-40.7,346.7 -20.1,327.5 Q0.5,308.3 20.2,281.9 Q40.0,255.6 60.1,241.9 Q80.3,228.3 100.2,210.4 Q120.1,192.5 139.9,187.4 Q159.7,182.3 179.9,186.9 Q200.2,191.4 220.0,196.0 Q239.9,200.5 260.4,210.1 Q280.8,219.6 300.5,216.7 Q320.3,213.8 340.3,212.2 Q360.4,210.6 380.6,198.2 Q400.9,185.7 420.2,166.7 Q439.6,147.7 460.0,131.6 Q480.3,115.5 500.1,117.7 Q519.9,119.9 539.6,125.0 Q559.3,130.1 579.9,141.9 Q600.5,153.7 620.0,171.0 Q639.5,188.3 660.1,207.9 Q680.7,227.4 700.3,240.8 Q719.9,254.2 740.3,251.0 Q760.7,247.9 780.7,245.6 Q800.7,243.3 820.3,224.8 Q839.8,206.2 860.3,202.1 Q880.7,198.0 900.0,192.3 Q919.4,186.6 939.4,188.4 Q959.5,190.3 979.7,193.5 Q1000.0,196.6 1019.8,191.3 Q1039.6,185.9 1059.7,186.0 Q1079.9,186.1 1100.0,172.1 Q1120.1,158.2 1140.2,141.0 Q1160.3,123.8 1180.3,113.0 Q1200.2,102.1 1219.7,94.2 Q1239.2,86.2 1259.9,91.2 Q1280.5,96.1 1300.5,103.5 Q1320.5,110.9 1340.2,122.2 Q1359.8,133.5 1380.0,143.1 Q1400.2,152.7 1419.7,164.6 Q1439.2,176.5 1459.3,180.8 Q1479.4,185.1 1499.3,178.5 Q1519.2,171.9 1539.3,166.1 Q1559.4,160.2 1579.6,154.1 Q1599.8,148.0 1620.2,142.3 Q1640.7,136.7 1660.0,137.7 Q1679.4,138.6 1699.5,147.0 Q1719.7,155.4 1739.5,158.2 Q1759.3,161.0 1780.1,161.8 Q1800.9,162.5 1820.4,159.3 Q1840.0,156.0 1859.6,162.8 Q1879.3,169.6 1899.4,188.3 Q1919.6,206.9 1939.5,221.5 L1959.4,236.1 L1960,1100 L-40,1100 Z" fill="#a9c3c8" stroke="#86a4ab" stroke-width="2.5" filter="url(#roughBig)"/>
-<path d="M520,130 l-18,40 l10,-6 l-14,36 M520,130 l16,44 l-8,-4 l12,34" fill="none" stroke="#e9f2f2" stroke-width="3" stroke-linecap="round" opacity=".9" filter="url(#rough)"/>
-<path d="M1250,100 l-18,40 l10,-6 l-14,36 M1250,100 l16,44 l-8,-4 l12,34" fill="none" stroke="#e9f2f2" stroke-width="3" stroke-linecap="round" opacity=".9" filter="url(#rough)"/>
-<path d="M1650,170 l-18,40 l10,-6 l-14,36 M1650,170 l16,44 l-8,-4 l12,34" fill="none" stroke="#e9f2f2" stroke-width="3" stroke-linecap="round" opacity=".9" filter="url(#rough)"/>
-<path d="M-39.5,338.4 Q-39.5,338.4 -20.1,338.9 Q-0.6,339.3 19.6,344.2 Q39.7,349.2 60.3,351.0 Q80.8,352.9 100.3,366.7 Q119.8,380.6 140.1,381.1 Q160.4,381.5 179.9,380.8 Q199.3,380.1 220.0,381.1 Q240.7,382.1 260.0,377.9 Q279.4,373.7 300.1,370.2 Q320.9,366.7 340.3,361.6 Q359.7,356.6 379.5,357.4 Q399.3,358.2 420.1,360.6 Q440.8,363.0 460.4,373.0 Q480.0,383.1 500.0,386.4 Q519.9,389.7 540.2,391.6 Q560.6,393.5 580.1,388.6 Q599.6,383.6 619.5,368.7 Q639.5,353.9 659.5,339.4 Q679.6,325.0 699.5,317.7 Q719.3,310.4 739.5,305.7 Q759.7,301.1 779.9,306.0 Q800.2,311.0 820.0,321.4 Q839.9,331.8 859.9,347.0 Q880.0,362.2 900.0,368.8 Q920.0,375.4 940.0,382.5 Q959.9,389.6 979.5,393.4 Q999.1,397.2 1019.3,391.4 Q1039.4,385.6 1059.9,378.7 Q1080.4,371.8 1100.0,370.1 Q1119.7,368.5 1139.9,369.1 Q1160.1,369.7 1179.7,373.7 Q1199.3,377.7 1219.4,387.5 Q1239.5,397.3 1260.0,396.3 Q1280.5,395.2 1300.3,391.0 Q1320.1,386.8 1340.4,375.1 Q1360.7,363.4 1380.5,353.9 Q1400.2,344.4 1420.1,332.7 Q1440.0,321.0 1460.0,312.2 Q1479.9,303.5 1499.9,304.5 Q1520.0,305.4 1540.2,312.3 Q1560.4,319.2 1580.6,326.3 Q1600.8,333.4 1620.5,346.5 Q1640.1,359.6 1660.4,367.7 Q1680.6,375.9 1700.0,383.5 Q1719.3,391.2 1739.3,386.1 Q1759.2,381.0 1779.2,372.7 Q1799.2,364.4 1819.9,360.6 Q1840.5,356.7 1859.9,343.6 Q1879.4,330.5 1899.8,324.4 Q1920.3,318.4 1940.5,326.8 L1960.7,335.3 L1960,1100 L-40,1100 Z" fill="#8db58a" stroke="#6f9a6c" stroke-width="2.5" filter="url(#roughBig)"/>
-<path d="M-40.3,676.4 Q-40.3,676.4 -19.8,661.8 Q0.8,647.2 20.1,642.9 Q39.3,638.5 59.4,626.3 Q79.5,614.1 99.5,600.7 Q119.4,587.2 139.4,582.7 Q159.5,578.2 179.6,582.5 Q199.6,586.7 219.6,586.0 Q239.6,585.2 259.5,590.0 Q279.4,594.9 299.3,604.2 Q319.1,613.5 339.1,624.3 Q359.1,635.0 379.6,638.3 Q400.1,641.7 420.0,643.0 Q440.0,644.4 459.6,648.0 Q479.3,651.7 499.6,641.7 Q519.9,631.7 540.2,626.3 Q560.6,620.8 580.3,619.9 Q600.0,619.0 620.4,612.9 Q640.9,606.8 660.7,606.2 Q680.6,605.5 700.4,608.5 Q720.2,611.5 740.0,617.6 Q759.7,623.7 779.5,618.4 Q799.3,613.1 819.9,614.3 Q840.4,615.5 859.9,609.3 Q879.4,603.2 900.0,606.0 Q920.6,608.8 940.5,598.6 Q960.3,588.4 979.9,584.4 Q999.5,580.4 1019.7,571.0 Q1039.9,561.6 1059.9,566.4 Q1079.9,571.2 1100.4,577.9 Q1120.8,584.6 1140.5,585.4 Q1160.1,586.2 1180.5,587.9 Q1200.8,589.6 1220.3,593.3 Q1239.7,597.0 1259.8,604.3 Q1279.8,611.5 1299.9,610.4 Q1320.0,609.3 1340.0,599.9 Q1360.0,590.4 1379.8,590.8 Q1399.6,591.2 1419.7,588.8 Q1439.8,586.4 1459.5,593.2 Q1479.1,599.9 1499.3,603.9 Q1519.5,607.9 1539.8,606.8 Q1560.1,605.7 1580.2,609.7 Q1600.3,613.8 1620.5,614.8 Q1640.7,615.7 1660.2,606.1 Q1679.7,596.4 1699.5,590.5 Q1719.4,584.7 1739.8,572.8 Q1760.3,560.9 1780.4,562.2 Q1800.6,563.4 1820.4,553.6 Q1840.2,543.8 1860.4,550.5 Q1880.6,557.1 1900.3,559.1 Q1920.0,561.1 1940.3,576.3 L1960.6,591.6 L1960,1100 L-40,1100 Z" fill="#a8cc8e" stroke="#86ae70" stroke-width="2.5" filter="url(#roughBig)"/>
-<g filter="url(#roughBig)">
-<path d="M1790,330 C1786,420 1800,520 1792,600 L1832,600 C1840,520 1826,420 1830,330Z" fill="url(#water)" stroke="#7fb8cc" stroke-width="2.5"/>
-<path d="M1800,350 L1798,580 M1812,345 L1814,590 M1822,360 L1820,585" stroke="#ffffff" stroke-width="2.5" opacity=".9"/>
-</g>
-<path d="M-20,1030 C300,1005 520,1060 860,1040 C1200,1020 1400,1070 1700,1030 C1800,1015 1830,930 1812,600 L1840,600 C1860,930 1850,1040 1940,1050 L1940,1100 L-20,1100Z"
- fill="url(#water)" stroke="#7fb8cc" stroke-width="3" filter="url(#roughBig)"/>
-<path d="M102,1053 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M255,1046 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M452,1050 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M690,1057 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M856,1058 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M1103,1060 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M1285,1047 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M1490,1046 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<path d="M1690,1053 q14,-6 28,0 q14,6 28,0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85"/>
-<rect width="1920" height="1080" filter="url(#wash)"/>
-<g filter="url(#rough)">
-<rect x="56.7" y="553.4" width="6.6" height="15.4" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M60,483.0 L77.16,517.65 L70.01,517.65 L84.31,544.6 L72.87,544.6 L88.6,560 L31.4,560 L47.129999999999995,544.6 L35.69,544.6 L49.99,517.65 L42.84,517.65Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="107.3" y="594.6" width="5.4" height="12.6" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M110,537.0 L124.04,565.35 L118.19,565.35 L129.89,587.4 L120.53,587.4 L133.4,600 L86.6,600 L99.47,587.4 L90.11,587.4 L101.81,565.35 L95.96,565.35Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1877.0" y="514.0" width="6.0" height="14.0" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1880,450.0 L1895.6,481.5 L1889.1,481.5 L1902.1,506.0 L1891.7,506.0 L1906.0,520 L1854.0,520 L1868.3,506.0 L1857.9,506.0 L1870.9,481.5 L1864.4,481.5Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1727.3" y="634.6" width="5.4" height="12.6" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1730,577.0 L1744.04,605.35 L1738.19,605.35 L1749.89,627.4 L1740.53,627.4 L1753.4,640 L1706.6,640 L1719.47,627.4 L1710.11,627.4 L1721.81,605.35 L1715.96,605.35Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1876.4" y="692.8" width="7.2" height="16.8" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1880,616.0 L1898.72,653.8 L1890.92,653.8 L1906.52,683.2 L1894.04,683.2 L1911.2,700 L1848.8,700 L1865.96,683.2 L1853.48,683.2 L1869.08,653.8 L1861.28,653.8Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="37.0" y="754.0" width="6.0" height="14.0" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M40,690.0 L55.6,721.5 L49.1,721.5 L62.099999999999994,746.0 L51.7,746.0 L66.0,760 L14.0,760 L28.299999999999997,746.0 L17.900000000000002,746.0 L30.9,721.5 L24.4,721.5Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="977.9" y="245.8" width="4.2" height="9.8" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M980,201.0 L990.92,223.05 L986.37,223.05 L995.47,240.2 L988.19,240.2 L998.2,250 L961.8,250 L971.81,240.2 L964.53,240.2 L973.63,223.05 L969.08,223.05Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1098.2" y="261.4" width="3.6" height="8.4" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1100,223.0 L1109.36,241.9 L1105.46,241.9 L1113.26,256.6 L1107.02,256.6 L1115.6,265 L1084.4,265 L1092.98,256.6 L1086.74,256.6 L1094.54,241.9 L1090.64,241.9Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="758.0" y="276.1" width="3.9" height="9.1" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M760,234.5 L770.14,254.975 L765.915,254.975 L774.365,270.9 L767.605,270.9 L776.9,280 L743.1,280 L752.395,270.9 L745.635,270.9 L754.085,254.975 L749.86,254.975Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1557.9" y="295.8" width="4.2" height="9.8" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1560,251.0 L1570.92,273.05 L1566.37,273.05 L1575.47,290.2 L1568.19,290.2 L1578.2,300 L1541.8,300 L1551.81,290.2 L1544.53,290.2 L1553.63,273.05 L1549.08,273.05Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1398.2" y="286.4" width="3.6" height="8.4" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1400,248.0 L1409.36,266.9 L1405.46,266.9 L1413.26,281.6 L1407.02,281.6 L1415.6,290 L1384.4,290 L1392.98,281.6 L1386.74,281.6 L1394.54,266.9 L1390.64,266.9Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="638.4" y="296.7" width="3.3" height="7.7" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M640,261.5 L648.58,278.825 L645.005,278.825 L652.155,292.3 L646.435,292.3 L654.3,300 L625.7,300 L633.565,292.3 L627.845,292.3 L634.995,278.825 L631.42,278.825Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1856.7" y="873.4" width="6.6" height="15.4" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1860,803.0 L1877.16,837.65 L1870.01,837.65 L1884.31,864.6 L1872.87,864.6 L1888.6,880 L1831.4,880 L1847.13,864.6 L1835.69,864.6 L1849.99,837.65 L1842.84,837.65Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1757.3" y="954.6" width="5.4" height="12.6" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1760,897.0 L1774.04,925.35 L1768.19,925.35 L1779.89,947.4 L1770.53,947.4 L1783.4,960 L1736.6,960 L1749.47,947.4 L1740.11,947.4 L1751.81,925.35 L1745.96,925.35Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="57.3" y="1004.6" width="5.4" height="12.6" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M60,947.0 L74.04,975.35 L68.19,975.35 L79.89,997.4 L70.53,997.4 L83.4,1010 L36.599999999999994,1010 L49.47,997.4 L40.11,997.4 L51.81,975.35 L45.96,975.35Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="257.9" y="1025.8" width="4.2" height="9.8" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M260,981.0 L270.92,1003.05 L266.37,1003.05 L275.47,1020.2 L268.19,1020.2 L278.2,1030 L241.8,1030 L251.81,1020.2 L244.53,1020.2 L253.63,1003.05 L249.08,1003.05Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1517.8" y="1025.5" width="4.5" height="10.5" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1520,977.5 L1531.7,1001.125 L1526.825,1001.125 L1536.575,1019.5 L1528.775,1019.5 L1539.5,1030 L1500.5,1030 L1511.225,1019.5 L1503.425,1019.5 L1513.175,1001.125 L1508.3,1001.125Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<path d="M165,930 L380,935 L630,935 L880,935 L1130,935 L1380,935 L1630,935 C1780,935 1780,745 1630,745 L1380,745 L1130,745 L880,745 L630,745 L380,745 C230,745 230,555 380,555 L630,555 L880,555 L1130,555 L1380,555 L1630,555 C1780,555 1780,365 1630,365 L1380,365 L1130,365 L880,365 L630,365 L330,360" fill="none" stroke="#b08a5a" stroke-width="74" stroke-linecap="round" stroke-linejoin="round" filter="url(#roughBig)"/>
-<path d="M165,930 L380,935 L630,935 L880,935 L1130,935 L1380,935 L1630,935 C1780,935 1780,745 1630,745 L1380,745 L1130,745 L880,745 L630,745 L380,745 C230,745 230,555 380,555 L630,555 L880,555 L1130,555 L1380,555 L1630,555 C1780,555 1780,365 1630,365 L1380,365 L1130,365 L880,365 L630,365 L330,360" fill="none" stroke="#e9d2a2" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" filter="url(#roughBig)"/>
-<path d="M165,930 L380,935 L630,935 L880,935 L1130,935 L1380,935 L1630,935 C1780,935 1780,745 1630,745 L1380,745 L1130,745 L880,745 L630,745 L380,745 C230,745 230,555 380,555 L630,555 L880,555 L1130,555 L1380,555 L1630,555 C1780,555 1780,365 1630,365 L1380,365 L1130,365 L880,365 L630,365 L330,360" fill="none" stroke="#c9a46e" stroke-width="3" stroke-dasharray="4 22" stroke-linecap="round"/>
-<g><circle cx="1262" cy="446" r="2.4" fill="#ffd94a"/><circle cx="1266.0" cy="446.0" r="2.6" fill="#f28aa0"/><circle cx="1263.2" cy="449.8" r="2.6" fill="#f28aa0"/><circle cx="1258.8" cy="448.4" r="2.6" fill="#f28aa0"/><circle cx="1258.8" cy="443.6" r="2.6" fill="#f28aa0"/><circle cx="1263.2" cy="442.2" r="2.6" fill="#f28aa0"/><circle cx="1262" cy="446" r="2.2" fill="#ffd94a"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="1220.4846554667793" cy="475.56266026673103" r="8.835677066562056"/><circle cx="1239.5153445332207" cy="475.56266026673103" r="8.835677066562056"/><circle cx="1230" cy="470.12532053346206" r="10.874679466537915"/></g>
-<g><circle cx="1753" cy="643" r="2.4" fill="#ffd94a"/><circle cx="1757.0" cy="643.0" r="2.6" fill="#f6b04a"/><circle cx="1754.2" cy="646.8" r="2.6" fill="#f6b04a"/><circle cx="1749.8" cy="645.4" r="2.6" fill="#f6b04a"/><circle cx="1749.8" cy="640.6" r="2.6" fill="#f6b04a"/><circle cx="1754.2" cy="639.2" r="2.6" fill="#f6b04a"/><circle cx="1753" cy="643" r="2.2" fill="#ffd94a"/></g>
-<g><circle cx="1271" cy="988" r="2.4" fill="#ffd94a"/><circle cx="1275.0" cy="988.0" r="2.6" fill="#c9a0f0"/><circle cx="1272.2" cy="991.8" r="2.6" fill="#c9a0f0"/><circle cx="1267.8" cy="990.4" r="2.6" fill="#c9a0f0"/><circle cx="1267.8" cy="985.6" r="2.6" fill="#c9a0f0"/><circle cx="1272.2" cy="984.2" r="2.6" fill="#c9a0f0"/><circle cx="1271" cy="988" r="2.2" fill="#ffd94a"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="1476.4784875190994" cy="649.4162785823426" r="10.698547303693433"/><circle cx="1499.5215124809006" cy="649.4162785823426" r="10.698547303693433"/><circle cx="1488" cy="642.832557164685" r="13.167442835314993"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="1235.777593369648" cy="839.5871962112275" r="10.42080615675542"/><circle cx="1258.222406630352" cy="839.5871962112275" r="10.42080615675542"/><circle cx="1247" cy="833.1743924224548" r="12.825607577545131"/></g>
-<g><circle cx="1262" cy="468" r="2.4" fill="#ffd94a"/><circle cx="1266.0" cy="468.0" r="2.6" fill="#f6b04a"/><circle cx="1263.2" cy="471.8" r="2.6" fill="#f6b04a"/><circle cx="1258.8" cy="470.4" r="2.6" fill="#f6b04a"/><circle cx="1258.8" cy="465.6" r="2.6" fill="#f6b04a"/><circle cx="1263.2" cy="464.2" r="2.6" fill="#f6b04a"/><circle cx="1262" cy="468" r="2.2" fill="#ffd94a"/></g>
-<g><circle cx="502" cy="645" r="2.4" fill="#ffd94a"/><circle cx="506.0" cy="645.0" r="2.6" fill="#f6b04a"/><circle cx="503.2" cy="648.8" r="2.6" fill="#f6b04a"/><circle cx="498.8" cy="647.4" r="2.6" fill="#f6b04a"/><circle cx="498.8" cy="642.6" r="2.6" fill="#f6b04a"/><circle cx="503.2" cy="641.2" r="2.6" fill="#f6b04a"/><circle cx="502" cy="645" r="2.2" fill="#ffd94a"/></g>
-<g><circle cx="490" cy="453" r="2.4" fill="#ffd94a"/><circle cx="494.0" cy="453.0" r="2.6" fill="#f6b04a"/><circle cx="491.2" cy="456.8" r="2.6" fill="#f6b04a"/><circle cx="486.8" cy="455.4" r="2.6" fill="#f6b04a"/><circle cx="486.8" cy="450.6" r="2.6" fill="#f6b04a"/><circle cx="491.2" cy="449.2" r="2.6" fill="#f6b04a"/><circle cx="490" cy="453" r="2.2" fill="#ffd94a"/></g>
-<g><circle cx="267" cy="1007" r="2.4" fill="#ffd94a"/><circle cx="271.0" cy="1007.0" r="2.6" fill="#c9a0f0"/><circle cx="268.2" cy="1010.8" r="2.6" fill="#c9a0f0"/><circle cx="263.8" cy="1009.4" r="2.6" fill="#c9a0f0"/><circle cx="263.8" cy="1004.6" r="2.6" fill="#c9a0f0"/><circle cx="268.2" cy="1003.2" r="2.6" fill="#c9a0f0"/><circle cx="267" cy="1007" r="2.2" fill="#ffd94a"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="1739.2724722094251" cy="653.4414126911" r="9.032704376962382"/><circle cx="1758.7275277905749" cy="653.4414126911" r="9.032704376962382"/><circle cx="1749" cy="647.8828253822002" r="11.117174617799854"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="346.81969164461185" cy="452.6112523683496" r="10.381714901431877"/><circle cx="369.18030835538815" cy="452.6112523683496" r="10.381714901431877"/><circle cx="358" cy="446.22250473669925" r="12.777495263300771"/></g>
-<g filter="url(#rough)" stroke="#3d6a3c" stroke-width="2" fill="#77a85e">
-<circle cx="1012.4010474350321" cy="1017.3720271057326" r="10.770455953184468"/><circle cx="1035.598952564968" cy="1017.3720271057326" r="10.770455953184468"/><circle cx="1024" cy="1010.7440542114653" r="13.25594578853473"/></g>
-<g filter="url(#rough)">
-<rect x="1757.6" y="815.2" width="4.8" height="11.2" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1760,764.0 L1772.48,789.2 L1767.28,789.2 L1777.68,808.8 L1769.36,808.8 L1780.8,820 L1739.2,820 L1750.64,808.8 L1742.32,808.8 L1752.72,789.2 L1747.52,789.2Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="247.9" y="465.8" width="4.2" height="9.8" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M250,421.0 L260.92,443.05 L256.37,443.05 L265.47,460.2 L258.19,460.2 L268.2,470 L231.8,470 L241.81,460.2 L234.53,460.2 L243.63,443.05 L239.08,443.05Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="1777.8" y="455.5" width="4.5" height="10.5" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M1780,407.5 L1791.7,431.125 L1786.825,431.125 L1796.575,449.5 L1788.775,449.5 L1799.5,460 L1760.5,460 L1771.225,449.5 L1763.425,449.5 L1773.175,431.125 L1768.3,431.125Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g filter="url(#rough)">
-<rect x="258.2" y="656.4" width="3.6" height="8.4" fill="#7a5230" stroke="#6b4423" stroke-width="1.5"/>
-<path d="M260,618.0 L269.36,636.9 L265.46,636.9 L273.26,651.6 L267.02,651.6 L275.6,660 L244.4,660 L252.98,651.6 L246.74,651.6 L254.54,636.9 L250.64,636.9Z"
- fill="#4f7f4a" stroke="#3d6a3c" stroke-width="2" stroke-linejoin="round"/></g>
-<g transform="translate(380,935)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="-27" cy="0" r="11" fill="#a0673a"/><circle cx="27" cy="0" r="11" fill="#a0673a"/>
-<circle cx="-27" cy="0" r="5" fill="#f2c9a0" stroke="none"/><circle cx="27" cy="0" r="5" fill="#f2c9a0" stroke="none"/>
-<circle cx="0" cy="0" r="26" fill="#a0673a"/>
-<path d="M-17,-4 C-17,-18 -3,-16 0,-8 C3,-16 17,-18 17,-4 C20,10 12,20 0,20 C-12,20 -20,10 -17,-4Z" fill="#f2c9a0"/>
-</g><circle cx="-7" cy="-4" r="3.2" fill="#2b1d12"/><circle cx="7" cy="-4" r="3.2" fill="#2b1d12"/><circle cx="-6" cy="-5" r="1" fill="#fff"/><circle cx="8" cy="-5" r="1" fill="#fff"/><path d="M-6,9 Q0,14 6,9" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-2" cy="4" r="1.2" fill="#6b4423"/><circle cx="2" cy="4" r="1.2" fill="#6b4423"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">rungay</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">猴子</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">1</text>
-</g>
-<g transform="translate(630,935)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-22,-18 L-14,-30 L-8,-20 L8,-20 L14,-30 L22,-18 C30,0 26,30 0,32 C-26,30 -30,0 -22,-18Z" fill="#9b7348"/>
-<path d="M-14,10 Q0,4 14,10 Q12,26 0,28 Q-12,26 -14,10Z" fill="#e8d2a8"/>
-<circle cx="-10" cy="-8" r="10" fill="#fff6d8"/><circle cx="10" cy="-8" r="10" fill="#fff6d8"/>
-<path d="M-4,0 L0,7 L4,0Z" fill="#f0a830"/>
-</g><circle cx="-10" cy="-8" r="5" fill="#2b1d12"/><circle cx="10" cy="-8" r="5" fill="#2b1d12"/>
-<circle cx="-8.5" cy="-9.5" r="1.6" fill="#fff"/><circle cx="11.5" cy="-9.5" r="1.6" fill="#fff"/>
-<path d="M-8,15 l2,3 l2,-3 M2,15 l2,3 l2,-3 M-3,21 l2,3 l2,-3" fill="none" stroke="#6b4423" stroke-width="1.6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">puurung</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">貓頭鷹</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">2</text>
-</g>
-<g transform="translate(880,935)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="0" cy="2" r="24" fill="#e2b276"/>
-<path d="M-20,-14 C-36,-12 -36,14 -26,18 C-20,10 -18,0 -16,-8Z" fill="#8a5a32"/>
-<path d="M20,-14 C36,-12 36,14 26,18 C20,10 18,0 16,-8Z" fill="#8a5a32"/>
-<ellipse cx="0" cy="12" rx="12" ry="9" fill="#f6e2c2"/>
-<path d="M-3,22 Q0,30 3,22Z" fill="#e86a6a" stroke-width="1.8"/>
-</g><circle cx="-9" cy="-3" r="3.2" fill="#2b1d12"/><circle cx="9" cy="-3" r="3.2" fill="#2b1d12"/><circle cx="-8" cy="-4" r="1" fill="#fff"/><circle cx="10" cy="-4" r="1" fill="#fff"/><ellipse cx="0" cy="8" rx="4.5" ry="3.2" fill="#2b1d12"/>
-<path d="M-5,15 Q0,19 5,15" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">huling</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">狗</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">3</text>
-</g>
-<g transform="translate(1130,935)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-22,-6 L-20,-30 L-6,-20 Z" fill="#f0a24a"/><path d="M22,-6 L20,-30 L6,-20Z" fill="#f0a24a"/>
-<circle cx="0" cy="2" r="24" fill="#f0a24a"/>
-<path d="M-8,-20 l3,8 M0,-22 l0,9 M8,-20 l-3,8" fill="none"/>
-<ellipse cx="0" cy="12" rx="10" ry="7" fill="#fbe6c6"/>
-</g><circle cx="-9" cy="-1" r="3.2" fill="#2b1d12"/><circle cx="9" cy="-1" r="3.2" fill="#2b1d12"/><circle cx="-8" cy="-2" r="1" fill="#fff"/><circle cx="10" cy="-2" r="1" fill="#fff"/><path d="M-3,7 L3,7 L0,10Z" fill="#e8737a"/>
-<path d="M0,10 Q-4,14 -7,12 M0,10 Q4,14 7,12" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-12,9 L-30,5 M-12,13 L-30,15 M12,9 L30,5 M12,13 L30,15" fill="none" stroke="#6b4423" stroke-width="1.6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">ngiyaw</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">貓</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">4</text>
-</g>
-<g transform="translate(1380,935)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-20,-12 L-24,-30 L-8,-22Z" fill="#f4a8b2"/><path d="M20,-12 L24,-30 L8,-22Z" fill="#f4a8b2"/>
-<circle cx="0" cy="2" r="25" fill="#f8bcc4"/>
-<ellipse cx="0" cy="10" rx="12" ry="8.5" fill="#f08e9c"/>
-</g><ellipse cx="-4" cy="10" rx="2.2" ry="3.2" fill="#8a3a48"/><ellipse cx="4" cy="10" rx="2.2" ry="3.2" fill="#8a3a48"/>
-<circle cx="-10" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="10" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-9" cy="-7" r="1" fill="#fff"/><circle cx="11" cy="-7" r="1" fill="#fff"/><circle cx="-16" cy="6" r="4" fill="#f58aa0" opacity=".6"/><circle cx="16" cy="6" r="4" fill="#f58aa0" opacity=".6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">babuy</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">豬</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">5</text>
-</g>
-<g transform="translate(1630,935)">
-<circle r="112" fill="url(#glow)"/>
-<polygon points="0.0,-90.0 28.3,-68.4 63.6,-63.6 68.4,-28.3 90.0,0.0 68.4,28.3 63.6,63.6 28.3,68.4 0.0,90.0 -28.3,68.4 -63.6,63.6 -68.4,28.3 -90.0,0.0 -68.4,-28.3 -63.6,-63.6 -28.3,-68.4" fill="#ffd25e" stroke="#b5741e" stroke-width="5" stroke-linejoin="round" filter="url(#rough)"/>
-<circle r="70" fill="#fff4c8" stroke="#d99a32" stroke-width="2.5" stroke-dasharray="5 5"/>
-<path d="M0,-58 L6,-44 L21,-44 L9,-35 L13,-21 L0,-30 L-13,-21 L-9,-35 L-21,-44 L-6,-44Z" fill="#f0743c" stroke="#a8461e" stroke-width="2" filter="url(#rough)"/>
-<text y="2" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="20" fill="#a8461e">特殊任務 1</text>
-<text y="27" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">唸出前面</text>
-<text y="47" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">3 個族語單字</text>
-</g>
-<g transform="translate(1630,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="-20" cy="-16" r="14" fill="#a8a29a"/><circle cx="20" cy="-16" r="14" fill="#a8a29a"/>
-<circle cx="-20" cy="-16" r="8" fill="#f2b8bc" stroke="none"/><circle cx="20" cy="-16" r="8" fill="#f2b8bc" stroke="none"/>
-<path d="M-20,0 C-20,-20 20,-20 20,0 C20,14 6,26 0,28 C-6,26 -20,14 -20,0Z" fill="#c4bdb3"/>
-</g><circle cx="-8" cy="-2" r="3.2" fill="#2b1d12"/><circle cx="8" cy="-2" r="3.2" fill="#2b1d12"/><circle cx="-7" cy="-3" r="1" fill="#fff"/><circle cx="9" cy="-3" r="1" fill="#fff"/><circle cx="0" cy="22" r="3.5" fill="#e8737a"/>
-<path d="M-6,16 L-28,12 M-6,19 L-28,22 M6,16 L28,12 M6,19 L28,22" fill="none" stroke="#6b4423" stroke-width="1.5"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qowlit</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">老鼠</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">7</text>
-</g>
-<g transform="translate(1380,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M22,0 L40,-16 L38,0 L40,16Z" fill="#4a9cc4"/>
-<path d="M-32,0 C-20,-24 14,-24 26,0 C14,24 -20,24 -32,0Z" fill="#7cc4e0"/>
-<path d="M-6,-17 Q4,-30 14,-14" fill="#4a9cc4"/>
-<path d="M-14,-12 Q-8,0 -14,12" fill="none"/>
-<path d="M-2,-6 q4,4 0,8 M6,-8 q4,5 0,10 M14,-5 q3,4 0,7" fill="none" stroke-width="1.8"/>
-</g><circle cx="-22" cy="-3" r="3.3" fill="#2b1d12"/><circle cx="-21" cy="-4" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qsurux</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">魚</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">8</text>
-</g>
-<g transform="translate(1130,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-10,-18 C-20,-34 -36,-30 -32,-16" fill="none" stroke-width="5" stroke="#8a6a44"/>
-<path d="M10,-18 C20,-34 36,-30 32,-16" fill="none" stroke-width="5" stroke="#8a6a44"/>
-<ellipse cx="-24" cy="-6" rx="11" ry="5" fill="#f4efe4" transform="rotate(20 -24 -6)"/>
-<ellipse cx="24" cy="-6" rx="11" ry="5" fill="#f4efe4" transform="rotate(-20 24 -6)"/>
-<path d="M-16,-14 C-16,-26 16,-26 16,-14 C18,4 12,20 0,22 C-12,20 -18,4 -16,-14Z" fill="#fbf8f0"/>
-<path d="M-5,21 L0,34 L5,21Z" fill="#f4efe4"/>
-<ellipse cx="0" cy="12" rx="7" ry="5" fill="#f2d6cc"/>
-</g><circle cx="-7" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="7" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-6" cy="-7" r="1" fill="#fff"/><circle cx="8" cy="-7" r="1" fill="#fff"/><circle cx="-2.5" cy="12" r="1.3" fill="#6b4423"/><circle cx="2.5" cy="12" r="1.3" fill="#6b4423"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">mirit</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">羊</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">9</text>
-</g>
-<g transform="translate(880,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-6,-28 q4,-8 8,0 q4,-8 8,0 q5,-4 4,6 L-6,-20Z" fill="#e8463c"/>
-<path d="M-18,6 C-22,-14 -10,-26 2,-24 C16,-22 18,-8 14,0 C26,-2 32,8 26,18 C18,30 -14,30 -18,6Z" fill="#fffaf0"/>
-<path d="M-4,12 Q6,6 14,14 Q6,22 -4,12Z" fill="#f2ead8"/>
-<path d="M-20,-10 L-30,-6 L-20,-3Z" fill="#f0a830"/>
-<path d="M-19,-2 q-3,6 1,8 q3,-3 -1,-8Z" fill="#e8463c" stroke-width="1.8"/>
-<path d="M-4,28 l0,8 M6,28 l0,8 M-7,36 l6,0 M3,36 l6,0" fill="none" stroke="#e09030" stroke-width="2.4"/>
-</g><circle cx="-10" cy="-12" r="3" fill="#2b1d12"/><circle cx="-9" cy="-13" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">rudux</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">雞</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">10</text>
-</g>
-<g transform="translate(630,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M20,4 L38,-4 L34,8 L38,16Z" fill="#3c7cb8"/>
-<path d="M-24,2 C-24,-22 14,-24 22,2 C24,20 -6,26 -16,18 C-22,14 -24,8 -24,2Z" fill="#6aaee0"/>
-<path d="M-18,10 C-12,24 10,22 14,10 C4,16 -8,16 -18,10Z" fill="#fde6a8"/>
-<path d="M-4,-2 C6,-6 16,0 18,8 C8,10 0,6 -4,-2Z" fill="#3c7cb8"/>
-<path d="M-24,-4 L-34,0 L-24,4Z" fill="#f0a830"/>
-<path d="M-8,22 l-2,8 M2,22 l2,8" fill="none" stroke="#e09030"/>
-</g><circle cx="-14" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-13" cy="-7" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qbhni</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">鳥</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">11</text>
-</g>
-<g transform="translate(380,745)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="0" cy="2" r="24" fill="#e2b276"/>
-<path d="M-20,-14 C-36,-12 -36,14 -26,18 C-20,10 -18,0 -16,-8Z" fill="#8a5a32"/>
-<path d="M20,-14 C36,-12 36,14 26,18 C20,10 18,0 16,-8Z" fill="#8a5a32"/>
-<ellipse cx="0" cy="12" rx="12" ry="9" fill="#f6e2c2"/>
-<path d="M-3,22 Q0,30 3,22Z" fill="#e86a6a" stroke-width="1.8"/>
-</g><circle cx="-9" cy="-3" r="3.2" fill="#2b1d12"/><circle cx="9" cy="-3" r="3.2" fill="#2b1d12"/><circle cx="-8" cy="-4" r="1" fill="#fff"/><circle cx="10" cy="-4" r="1" fill="#fff"/><ellipse cx="0" cy="8" rx="4.5" ry="3.2" fill="#2b1d12"/>
-<path d="M-5,15 Q0,19 5,15" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">huling</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">狗</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">12</text>
-</g>
-<g transform="translate(380,555)">
-<circle r="112" fill="url(#glow)"/>
-<polygon points="0.0,-90.0 28.3,-68.4 63.6,-63.6 68.4,-28.3 90.0,0.0 68.4,28.3 63.6,63.6 28.3,68.4 0.0,90.0 -28.3,68.4 -63.6,63.6 -68.4,28.3 -90.0,0.0 -68.4,-28.3 -63.6,-63.6 -28.3,-68.4" fill="#ffd25e" stroke="#b5741e" stroke-width="5" stroke-linejoin="round" filter="url(#rough)"/>
-<circle r="70" fill="#fff4c8" stroke="#d99a32" stroke-width="2.5" stroke-dasharray="5 5"/>
-<path d="M0,-58 L6,-44 L21,-44 L9,-35 L13,-21 L0,-30 L-13,-21 L-9,-35 L-21,-44 L-6,-44Z" fill="#f0743c" stroke="#a8461e" stroke-width="2" filter="url(#rough)"/>
-<text y="2" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="20" fill="#a8461e">特殊任務 2</text>
-<text y="27" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">比手畫腳</text>
-<text y="47" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">猜猜是什麼動物</text>
-</g>
-<g transform="translate(630,555)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="-27" cy="0" r="11" fill="#a0673a"/><circle cx="27" cy="0" r="11" fill="#a0673a"/>
-<circle cx="-27" cy="0" r="5" fill="#f2c9a0" stroke="none"/><circle cx="27" cy="0" r="5" fill="#f2c9a0" stroke="none"/>
-<circle cx="0" cy="0" r="26" fill="#a0673a"/>
-<path d="M-17,-4 C-17,-18 -3,-16 0,-8 C3,-16 17,-18 17,-4 C20,10 12,20 0,20 C-12,20 -20,10 -17,-4Z" fill="#f2c9a0"/>
-</g><circle cx="-7" cy="-4" r="3.2" fill="#2b1d12"/><circle cx="7" cy="-4" r="3.2" fill="#2b1d12"/><circle cx="-6" cy="-5" r="1" fill="#fff"/><circle cx="8" cy="-5" r="1" fill="#fff"/><path d="M-6,9 Q0,14 6,9" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-2" cy="4" r="1.2" fill="#6b4423"/><circle cx="2" cy="4" r="1.2" fill="#6b4423"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">rungay</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">猴子</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">14</text>
-</g>
-<g transform="translate(880,555)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M22,0 L40,-16 L38,0 L40,16Z" fill="#4a9cc4"/>
-<path d="M-32,0 C-20,-24 14,-24 26,0 C14,24 -20,24 -32,0Z" fill="#7cc4e0"/>
-<path d="M-6,-17 Q4,-30 14,-14" fill="#4a9cc4"/>
-<path d="M-14,-12 Q-8,0 -14,12" fill="none"/>
-<path d="M-2,-6 q4,4 0,8 M6,-8 q4,5 0,10 M14,-5 q3,4 0,7" fill="none" stroke-width="1.8"/>
-</g><circle cx="-22" cy="-3" r="3.3" fill="#2b1d12"/><circle cx="-21" cy="-4" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qsurux</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">魚</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">15</text>
-</g>
-<g transform="translate(1130,555)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M20,4 L38,-4 L34,8 L38,16Z" fill="#3c7cb8"/>
-<path d="M-24,2 C-24,-22 14,-24 22,2 C24,20 -6,26 -16,18 C-22,14 -24,8 -24,2Z" fill="#6aaee0"/>
-<path d="M-18,10 C-12,24 10,22 14,10 C4,16 -8,16 -18,10Z" fill="#fde6a8"/>
-<path d="M-4,-2 C6,-6 16,0 18,8 C8,10 0,6 -4,-2Z" fill="#3c7cb8"/>
-<path d="M-24,-4 L-34,0 L-24,4Z" fill="#f0a830"/>
-<path d="M-8,22 l-2,8 M2,22 l2,8" fill="none" stroke="#e09030"/>
-</g><circle cx="-14" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-13" cy="-7" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qbhni</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">鳥</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">16</text>
-</g>
-<g transform="translate(1380,555)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-6,-28 q4,-8 8,0 q4,-8 8,0 q5,-4 4,6 L-6,-20Z" fill="#e8463c"/>
-<path d="M-18,6 C-22,-14 -10,-26 2,-24 C16,-22 18,-8 14,0 C26,-2 32,8 26,18 C18,30 -14,30 -18,6Z" fill="#fffaf0"/>
-<path d="M-4,12 Q6,6 14,14 Q6,22 -4,12Z" fill="#f2ead8"/>
-<path d="M-20,-10 L-30,-6 L-20,-3Z" fill="#f0a830"/>
-<path d="M-19,-2 q-3,6 1,8 q3,-3 -1,-8Z" fill="#e8463c" stroke-width="1.8"/>
-<path d="M-4,28 l0,8 M6,28 l0,8 M-7,36 l6,0 M3,36 l6,0" fill="none" stroke="#e09030" stroke-width="2.4"/>
-</g><circle cx="-10" cy="-12" r="3" fill="#2b1d12"/><circle cx="-9" cy="-13" r="1" fill="#fff"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">rudux</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">雞</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">17</text>
-</g>
-<g transform="translate(1630,555)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-22,-6 L-20,-30 L-6,-20 Z" fill="#f0a24a"/><path d="M22,-6 L20,-30 L6,-20Z" fill="#f0a24a"/>
-<circle cx="0" cy="2" r="24" fill="#f0a24a"/>
-<path d="M-8,-20 l3,8 M0,-22 l0,9 M8,-20 l-3,8" fill="none"/>
-<ellipse cx="0" cy="12" rx="10" ry="7" fill="#fbe6c6"/>
-</g><circle cx="-9" cy="-1" r="3.2" fill="#2b1d12"/><circle cx="9" cy="-1" r="3.2" fill="#2b1d12"/><circle cx="-8" cy="-2" r="1" fill="#fff"/><circle cx="10" cy="-2" r="1" fill="#fff"/><path d="M-3,7 L3,7 L0,10Z" fill="#e8737a"/>
-<path d="M0,10 Q-4,14 -7,12 M0,10 Q4,14 7,12" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-12,9 L-30,5 M-12,13 L-30,15 M12,9 L30,5 M12,13 L30,15" fill="none" stroke="#6b4423" stroke-width="1.6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">ngiyaw</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">貓</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">18</text>
-</g>
-<g transform="translate(1630,365)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-10,-18 C-20,-34 -36,-30 -32,-16" fill="none" stroke-width="5" stroke="#8a6a44"/>
-<path d="M10,-18 C20,-34 36,-30 32,-16" fill="none" stroke-width="5" stroke="#8a6a44"/>
-<ellipse cx="-24" cy="-6" rx="11" ry="5" fill="#f4efe4" transform="rotate(20 -24 -6)"/>
-<ellipse cx="24" cy="-6" rx="11" ry="5" fill="#f4efe4" transform="rotate(-20 24 -6)"/>
-<path d="M-16,-14 C-16,-26 16,-26 16,-14 C18,4 12,20 0,22 C-12,20 -18,4 -16,-14Z" fill="#fbf8f0"/>
-<path d="M-5,21 L0,34 L5,21Z" fill="#f4efe4"/>
-<ellipse cx="0" cy="12" rx="7" ry="5" fill="#f2d6cc"/>
-</g><circle cx="-7" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="7" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-6" cy="-7" r="1" fill="#fff"/><circle cx="8" cy="-7" r="1" fill="#fff"/><circle cx="-2.5" cy="12" r="1.3" fill="#6b4423"/><circle cx="2.5" cy="12" r="1.3" fill="#6b4423"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">mirit</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">羊</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">19</text>
-</g>
-<g transform="translate(1380,365)">
-<circle r="112" fill="url(#glow)"/>
-<polygon points="0.0,-90.0 28.3,-68.4 63.6,-63.6 68.4,-28.3 90.0,0.0 68.4,28.3 63.6,63.6 28.3,68.4 0.0,90.0 -28.3,68.4 -63.6,63.6 -68.4,28.3 -90.0,0.0 -68.4,-28.3 -63.6,-63.6 -28.3,-68.4" fill="#ffd25e" stroke="#b5741e" stroke-width="5" stroke-linejoin="round" filter="url(#rough)"/>
-<circle r="70" fill="#fff4c8" stroke="#d99a32" stroke-width="2.5" stroke-dasharray="5 5"/>
-<path d="M0,-58 L6,-44 L21,-44 L9,-35 L13,-21 L0,-30 L-13,-21 L-9,-35 L-21,-44 L-6,-44Z" fill="#f0743c" stroke="#a8461e" stroke-width="2" filter="url(#rough)"/>
-<text y="2" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="20" fill="#a8461e">特殊任務 3</text>
-<text y="27" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">聽族語發音</text>
-<text y="47" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="16" fill="#5a3a1a">答對前進 2 格</text>
-</g>
-<g transform="translate(1130,365)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-22,-18 L-14,-30 L-8,-20 L8,-20 L14,-30 L22,-18 C30,0 26,30 0,32 C-26,30 -30,0 -22,-18Z" fill="#9b7348"/>
-<path d="M-14,10 Q0,4 14,10 Q12,26 0,28 Q-12,26 -14,10Z" fill="#e8d2a8"/>
-<circle cx="-10" cy="-8" r="10" fill="#fff6d8"/><circle cx="10" cy="-8" r="10" fill="#fff6d8"/>
-<path d="M-4,0 L0,7 L4,0Z" fill="#f0a830"/>
-</g><circle cx="-10" cy="-8" r="5" fill="#2b1d12"/><circle cx="10" cy="-8" r="5" fill="#2b1d12"/>
-<circle cx="-8.5" cy="-9.5" r="1.6" fill="#fff"/><circle cx="11.5" cy="-9.5" r="1.6" fill="#fff"/>
-<path d="M-8,15 l2,3 l2,-3 M2,15 l2,3 l2,-3 M-3,21 l2,3 l2,-3" fill="none" stroke="#6b4423" stroke-width="1.6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">puurung</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">貓頭鷹</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">21</text>
-</g>
-<g transform="translate(880,365)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-20,-12 L-24,-30 L-8,-22Z" fill="#f4a8b2"/><path d="M20,-12 L24,-30 L8,-22Z" fill="#f4a8b2"/>
-<circle cx="0" cy="2" r="25" fill="#f8bcc4"/>
-<ellipse cx="0" cy="10" rx="12" ry="8.5" fill="#f08e9c"/>
-</g><ellipse cx="-4" cy="10" rx="2.2" ry="3.2" fill="#8a3a48"/><ellipse cx="4" cy="10" rx="2.2" ry="3.2" fill="#8a3a48"/>
-<circle cx="-10" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="10" cy="-6" r="3.2" fill="#2b1d12"/><circle cx="-9" cy="-7" r="1" fill="#fff"/><circle cx="11" cy="-7" r="1" fill="#fff"/><circle cx="-16" cy="6" r="4" fill="#f58aa0" opacity=".6"/><circle cx="16" cy="6" r="4" fill="#f58aa0" opacity=".6"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">babuy</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">豬</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">22</text>
-</g>
-<g transform="translate(630,365)">
-<ellipse cx="4" cy="8" rx="84" ry="84" fill="#000" opacity=".12"/>
-<circle r="84" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<circle r="75" fill="none" stroke="#c9a46e" stroke-width="2" stroke-dasharray="6 6"/>
-<g transform="translate(0,-24) scale(1.12)" filter="url(#rough)"><g stroke="#6b4423" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="-20" cy="-16" r="14" fill="#a8a29a"/><circle cx="20" cy="-16" r="14" fill="#a8a29a"/>
-<circle cx="-20" cy="-16" r="8" fill="#f2b8bc" stroke="none"/><circle cx="20" cy="-16" r="8" fill="#f2b8bc" stroke="none"/>
-<path d="M-20,0 C-20,-20 20,-20 20,0 C20,14 6,26 0,28 C-6,26 -20,14 -20,0Z" fill="#c4bdb3"/>
-</g><circle cx="-8" cy="-2" r="3.2" fill="#2b1d12"/><circle cx="8" cy="-2" r="3.2" fill="#2b1d12"/><circle cx="-7" cy="-3" r="1" fill="#fff"/><circle cx="9" cy="-3" r="1" fill="#fff"/><circle cx="0" cy="22" r="3.5" fill="#e8737a"/>
-<path d="M-6,16 L-28,12 M-6,19 L-28,22 M6,16 L28,12 M6,19 L28,22" fill="none" stroke="#6b4423" stroke-width="1.5"/></g>
-<text y="34" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="27" fill="#4a2e14">qowlit</text>
-<text y="60" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="19" fill="#7a5a3a">老鼠</text>
-<circle cx="-72" cy="-68" r="15" fill="#6b8f4e" stroke="#fdf6e2" stroke-width="3"/>
-<text x="-72" y="-62" text-anchor="middle" font-family="Comic Relief, Comic Sans MS, Chalkboard SE, sans-serif" font-weight="700" font-size="16" fill="#fff">23</text>
-</g>
-<g transform="translate(165,930)" filter="url(#rough)">
-<ellipse cx="0" cy="62" rx="120" ry="16" fill="#000" opacity=".12"/>
-<rect x="-78" y="-10" width="156" height="72" fill="#b9874e" stroke="#6b4423" stroke-width="4"/>
-<path d="M-60,-10 L-60,62 M-40,-10 L-40,62 M-20,-10 L-20,62 M20,-10 L20,62 M40,-10 L40,62 M60,-10 L60,62" stroke="#8f6232" stroke-width="2"/>
-<path d="M-102,-6 L0,-82 L102,-6 Z" fill="#d8b86a" stroke="#6b4423" stroke-width="4" stroke-linejoin="round"/>
-<path d="M-80,-20 L-20,-64 M-50,-12 L10,-60 M-10,-12 L40,-50 M30,-12 L66,-36" stroke="#b8963e" stroke-width="2.5"/>
-<rect x="-18" y="14" width="36" height="48" fill="#6b4423" stroke="#6b4423" stroke-width="3"/>
-<rect x="-64" y="8" width="30" height="24" fill="#fff6d0" stroke="#6b4423" stroke-width="3"/>
-<rect x="34" y="8" width="30" height="24" fill="#fff6d0" stroke="#6b4423" stroke-width="3"/>
-<path d="M-78,62 l12,-8 l12,8 l12,-8 l12,8 l12,-8 l12,8 l12,-8 l12,8 l12,-8 l12,8 l12,-8 l12,8 l12,-8" fill="none" stroke="#c0392b" stroke-width="3"/>
-</g>
-<g transform="translate(165,812)">
-<rect x="-86" y="-30" width="172" height="58" rx="10" fill="#fdf6e2" stroke="#6b4423" stroke-width="4" filter="url(#rough)"/>
-<text y="-6" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="20" fill="#c0392b">起點</text>
-<text y="19" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="22" fill="#4a2e14">部落小教室</text>
-</g>
-<g transform="translate(330,360)">
-<circle r="150" fill="url(#glow)"/>
-<g filter="url(#rough)">
-<ellipse cx="0" cy="60" rx="115" ry="15" fill="#000" opacity=".12"/>
-<rect x="-70" y="-6" width="140" height="66" fill="#a8743e" stroke="#6b4423" stroke-width="4"/>
-<path d="M-94,-2 L0,-74 L94,-2Z" fill="#c9a050" stroke="#6b4423" stroke-width="4" stroke-linejoin="round"/>
-<path d="M-70,14 L70,14 M-70,36 L70,36" stroke="#8f6232" stroke-width="2"/>
-<rect x="-36" y="20" width="72" height="40" rx="4" fill="#c8862e" stroke="#6b3a12" stroke-width="3.5"/>
-<path d="M-36,20 Q0,-6 36,20" fill="#e0a040" stroke="#6b3a12" stroke-width="3.5"/>
-<rect x="-36" y="30" width="72" height="6" fill="#f2c94c" stroke="#6b3a12" stroke-width="2"/>
-<rect x="-6" y="26" width="12" height="14" fill="#f2c94c" stroke="#6b3a12" stroke-width="2"/>
-<circle cx="-20" cy="10" r="5" fill="#ffe066" stroke="#c9961e" stroke-width="2"/>
-<circle cx="18" cy="8" r="5" fill="#ffe066" stroke="#c9961e" stroke-width="2"/>
-<circle cx="2" cy="4" r="5" fill="#ffe066" stroke="#c9961e" stroke-width="2"/>
-</g>
-<path d="M-60,-40 l4,-10 l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4Z M66,-30 l3,-8 l3,8 l8,3 l-8,3 l-3,8 l-3,-8 l-8,-3Z" fill="#fff3a0" stroke="#e0b030" stroke-width="1.5"/>
-</g>
-<g transform="translate(130,350)">
-<rect x="-70" y="-30" width="140" height="58" rx="10" fill="#fff4c8" stroke="#b5741e" stroke-width="4" filter="url(#rough)"/>
-<text y="-6" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="20" fill="#c0392b">終點</text>
-<text y="19" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="22" fill="#4a2e14">寶藏屋</text>
-</g>
-<g transform="translate(960,128)">
-<path d="M-430,-20 L-480,10 L-430,40 Z M430,-20 L480,10 L430,40Z" fill="#a8743e" stroke="#6b4423" stroke-width="4" filter="url(#rough)"/>
-<rect x="-440" y="-62" width="880" height="118" rx="18" fill="#fdf6e2" stroke="#6b4423" stroke-width="5" filter="url(#rough)"/>
-<path d="M-420,40 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12 l20,-12 l20,12" fill="none" stroke="#c0392b" stroke-width="3.5"/>
-<text y="4" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" font-size="54" fill="#4a2e14" letter-spacing="6">太魯閣族語學習島</text>
-</g>
-<g transform="translate(960,216)">
-<rect x="-170" y="-22" width="340" height="42" rx="21" fill="#6b8f4e" stroke="#3d6a3c" stroke-width="3" filter="url(#rough)"/>
-<text y="8" text-anchor="middle" font-family="Noto Sans TC, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="700" font-size="22" fill="#fff" letter-spacing="3">動物路線・蛇形闖關</text>
-</g>
-<rect width="1920" height="1080" filter="url(#paper)"/>
-<rect x="6" y="6" width="1908" height="1068" fill="none" stroke="#8a6a44" stroke-width="5" rx="14" filter="url(#roughBig)"/>
-<g id="hits"></g><g id="tokens"></g></svg>
-<div id="panel">
+<div id="loading">🏝️ 小島準備中…</div>
+<canvas id="cv"></canvas>
+<div id="title"><h1>太魯閣族語學習島</h1><small id="themeName">動物路線・三棧國小</small></div>
+<div id="bar">
+  <button class="pill red" id="btnHome">🏠 首頁</button>
+  <button class="pill gold" id="btnView">🏝️ 看全島</button>
+  <button class="pill green" id="btnWords">📖 單字卡</button>
+  <button class="pill" id="btnSfx">音效：開</button>
+  <button class="pill" id="btnFull">⛶ 全螢幕</button>
+</div>
+<div id="hud">
   <div id="turn">準備開始</div>
   <div id="teams"></div>
-  <div class="row"><div id="dice"></div><button id="rollBtn">🎲 擲骰子</button></div>
+  <div class="row"><div id="dice"></div><button class="b" id="rollBtn">🎲 擲骰子</button></div>
 </div>
-<div id="tools">
-  <button class="sec" id="btnWords">📖 單字卡</button>
-  <button class="sec" id="btnNew">🏠 回首頁</button>
-  <button class="sec" id="btnFull">⛶ 全螢幕</button>
-</div>
+<div id="hint">拖曳旋轉・滾輪或雙指縮放・點動物看單字卡・空白鍵擲骰子</div>
 <div id="net"></div>
 <div id="mask"><div id="card"></div></div>
-</div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script>
 {
-const P = [{"x": 165, "y": 930, "t": "start"}, {"x": 380, "y": 935, "t": "a", "k": "rungay"}, {"x": 630, "y": 935, "t": "a", "k": "puurung"}, {"x": 880, "y": 935, "t": "a", "k": "huling"}, {"x": 1130, "y": 935, "t": "a", "k": "ngiyaw"}, {"x": 1380, "y": 935, "t": "a", "k": "babuy"}, {"x": 1630, "y": 935, "t": "m", "m": 0}, {"x": 1630, "y": 745, "t": "a", "k": "qowlit"}, {"x": 1380, "y": 745, "t": "a", "k": "qsurux"}, {"x": 1130, "y": 745, "t": "a", "k": "mirit"}, {"x": 880, "y": 745, "t": "a", "k": "rudux"}, {"x": 630, "y": 745, "t": "a", "k": "qbhni"}, {"x": 380, "y": 745, "t": "a", "k": "huling"}, {"x": 380, "y": 555, "t": "m", "m": 1}, {"x": 630, "y": 555, "t": "a", "k": "rungay"}, {"x": 880, "y": 555, "t": "a", "k": "qsurux"}, {"x": 1130, "y": 555, "t": "a", "k": "qbhni"}, {"x": 1380, "y": 555, "t": "a", "k": "rudux"}, {"x": 1630, "y": 555, "t": "a", "k": "ngiyaw"}, {"x": 1630, "y": 365, "t": "a", "k": "mirit"}, {"x": 1380, "y": 365, "t": "m", "m": 2}, {"x": 1130, "y": 365, "t": "a", "k": "puurung"}, {"x": 880, "y": 365, "t": "a", "k": "babuy"}, {"x": 630, "y": 365, "t": "a", "k": "qowlit"}, {"x": 330, "y": 360, "t": "end"}];
-const COLORS = ["#e8463c","#3c7cb8","#f0a830","#8a4fb8"];
-const LAST = P.length - 1;
-const $ = s => document.querySelector(s);
-const NS = "http://www.w3.org/2000/svg";
-let teams = [], cur = 0, busy = false, mode = "group", me = null, tally = null;
+/* =====================================================================
+   一、3D 小島（和社會學習島同一套低多邊形畫法）
+   ===================================================================== */
+const cv = document.getElementById("cv");
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fdaf2);
+scene.fog = new THREE.Fog(0x8fdaf2, 45, 90);
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6a8a5a, .75));
+const sun = new THREE.DirectionalLight(0xfff2d6, .85);
+sun.position.set(12, 22, 14); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-18, right:18, top:18, bottom:-18, near:1, far:60});
+scene.add(sun);
 
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+const matCache = {};
+const M = c => matCache[c] || (matCache[c] = new THREE.MeshStandardMaterial({color:c, flatShading:true, roughness:.9}));
+const add = (geo, c, x, y, z, p, shadow=true) => { const o = new THREE.Mesh(geo, typeof c === "number" ? M(c) : c); o.position.set(x,y,z); o.castShadow = shadow; o.receiveShadow = true; (p||scene).add(o); return o; };
+const box = (w,h,d,c,x,y,z,p) => add(new THREE.BoxGeometry(w,h,d), c, x,y,z,p);
+const cyl = (a,b,h,s,c,x,y,z,p) => add(new THREE.CylinderGeometry(a,b,h,s), c, x,y,z,p);
+const cone = (r,h,s,c,x,y,z,p) => add(new THREE.ConeGeometry(r,h,s), c, x,y,z,p);
+const ball = (r,c,x,y,z,p) => add(new THREE.IcosahedronGeometry(r,0), c, x,y,z,p);
+
+/* 太魯閣菱形紋貼圖 */
+function trukuTex(){
+  const c = document.createElement("canvas"); c.width = 64; c.height = 128; const x = c.getContext("2d");
+  x.fillStyle = "#b8282c"; x.fillRect(0,0,64,128);
+  x.fillStyle = "#fbf5e8"; for (let i=0;i<3;i++){ const y = 22+i*42; x.beginPath(); x.moveTo(32,y-16); x.lineTo(50,y); x.lineTo(32,y+16); x.lineTo(14,y); x.closePath(); x.fill(); }
+  x.fillStyle = "#1d1d1d"; for (let i=0;i<3;i++){ const y = 22+i*42; x.beginPath(); x.moveTo(32,y-7); x.lineTo(40,y); x.lineTo(32,y+7); x.lineTo(24,y); x.closePath(); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const TRUKU = new THREE.MeshStandardMaterial({map:trukuTex(), roughness:.9});
+
+/* 海 */
+const sea = add(new THREE.CircleGeometry(120, 48), new THREE.MeshStandardMaterial({color:0x3cc0e6, roughness:.4, metalness:.05}), 0,-.75,0, null, false);
+sea.rotation.x = -Math.PI/2;
+const shallow = add(new THREE.CircleGeometry(17.5, 40), new THREE.MeshStandardMaterial({color:0x7fe0f0, transparent:true, opacity:.8}), 0,-.7,0, null, false);
+shallow.rotation.x = -Math.PI/2;
+/* 島：沙灘＋草地（邊緣不規則） */
+function lumpy(r, h, segs, jitter, color, y){
+  const g = new THREE.CylinderGeometry(r, r*1.04, h, segs, 1);
+  const pos = g.attributes.position;
+  for (let i=0;i<pos.count;i++){ const x = pos.getX(i), z = pos.getZ(i), a = Math.atan2(z,x);
+    const k = 1 + Math.sin(a*3+1)*jitter + Math.sin(a*7)*jitter*.5; pos.setX(i, x*k); pos.setZ(i, z*k); }
+  g.computeVertexNormals(); return add(g, color, 0, y, 0, null, false);
+}
+lumpy(15.2, .7, 40, .05, 0xf3dfaa, -.5);
+const grass = lumpy(14.2, .8, 40, .05, 0x8fcf63, -.4);
+
+/* 後方：太魯閣大理石峽谷山 */
+const mountains = [[-10.5,-10.4,4.2,5.6],[-5.5,-11.6,4,6.6],[0,-12,4.6,7.6],[5.6,-11.6,4.2,6.4],[10.4,-9.8,3.8,5.4],[-13,-5.6,2.8,4],[13.2,-5.4,3,4.2]];
+mountains.forEach(([x,z,r,h],i) => {
+  const m = cone(r, h, 6, i%2 ? 0x5f9f58 : 0x6fae5f, x, h/2, z); m.rotation.y = rnd()*3;
+  const cliff = cone(r*.55, h*.55, 5, 0xd9dcd6, x+r*.15, h*.72, z+r*.2); cliff.rotation.y = rnd()*3; // 大理石岩壁
+  cone(r*.22, h*.18, 5, 0xffffff, x, h*.97, z);
+});
+/* 瀑布＋溪流 */
+const water = new THREE.MeshStandardMaterial({color:0x9fe6f8, roughness:.2, transparent:true, opacity:.92});
+const fall = add(new THREE.PlaneGeometry(1.2, 4.6), water, 8.6, 2.3, -8.9, null, false); fall.rotation.y = -.35;
+const riverPts = [[8.6,-8.8],[9.4,-6],[10.6,-3],[11.4,0],[11,3],[12,6],[13.4,8.6],[15.4,10.4]];
+const river = new THREE.CatmullRomCurve3(riverPts.map(([x,z]) => new THREE.Vector3(x,.06,z)));
+for (let i=0;i<40;i++){ const p = river.getPoint(i/40), q = river.getPoint((i+1)/40);
+  const seg = add(new THREE.BoxGeometry(1.3, .06, p.distanceTo(q)+.25), water, (p.x+q.x)/2, .06, (p.z+q.z)/2, null, false);
+  seg.lookAt(q.x, .06, q.z); }
+const foam = []; for (let i=0;i<10;i++){ const f = ball(.12, 0xffffff, 8.8, .5, -9); f.castShadow = false; foam.push(f); }
+
+/* 樹、石頭、花、雲（避開闖關路） */
+const blockers = [];
+const free = (x,z,r) => Math.hypot(x,z) < 13.2 && blockers.every(([bx,bz,br]) => Math.hypot(x-bx,z-bz) > r+br);
+function pine(x,z,s){ cyl(.08*s,.11*s,.5*s,5,0x6b4a33,x,.25*s,z); cone(.6*s,1.1*s,6,0x3f8f4f,x,.95*s,z); cone(.45*s,.85*s,6,0x4fa35b,x,1.45*s,z); }
+function leafy(x,z,s){ cyl(.07*s,.1*s,.6*s,5,0x6b4a33,x,.3*s,z); ball(.5*s,0x5fae52,x,.95*s,z); ball(.34*s,0x74c060,x+.25*s,1.2*s,z-.1*s); }
+const clouds = [];
+function cloud(x,y,z,s){ const g = new THREE.Group(); g.position.set(x,y,z); scene.add(g);
+  [[0,0,0,1],[.9,-.1,.1,.75],[-.9,-.15,0,.7],[.3,.35,-.1,.7]].forEach(([a,b,c,r]) => { const o = ball(r*s, 0xffffff, a*s, b*s, c*s, g); o.castShadow = false; });
+  clouds.push(g); }
+[[-9,8,-4,1.1],[7,9,-6,1.3],[-3,10,-10,1],[12,8,2,.9],[-14,7,3,.8]].forEach(a => cloud(...a));
+/* 海上的小島與竹筏 */
+[[-20,-14,2.4],[22,-10,1.8],[-22,14,1.6],[19,18,2]].forEach(([x,z,r]) => { cyl(r, r*1.1, .6, 7, 0xf3dfaa, x, -.1, z); ball(r*.55, 0x5fae52, x, .45, z); });
+const raft = new THREE.Group(); raft.position.set(-17, -.2, 10); scene.add(raft);
+for (let i=0;i<5;i++) cyl(.09,.09,1.6,6,0xc8a060,-.36+i*.18,0,0,raft).rotation.x = Math.PI/2;
+
+/* =====================================================================
+   二、文字牌、圖片牌
+   ===================================================================== */
+function labelTex(top, bottom, opt={}){
+  const c = document.createElement("canvas"); c.width = 512; c.height = 220; const x = c.getContext("2d");
+  const bg = opt.bg || "#fbf5e8", fg = opt.fg || "#3e2a16", line = opt.line || "#a3262a";
+  x.fillStyle = "rgba(0,0,0,.18)"; roundRect(x, 14, 18, 488, 192, 40); x.fill();
+  x.fillStyle = bg; roundRect(x, 8, 8, 488, 192, 40); x.fill();
+  x.lineWidth = 10; x.strokeStyle = line; roundRect(x, 8, 8, 488, 192, 40); x.stroke();
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = fg;
+  x.font = `700 ${opt.topSize||92}px "Comic Relief","Comic Sans MS",sans-serif`; if (opt.cjkTop) x.font = `900 ${opt.topSize||80}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  x.fillText(top, 252, bottom ? 82 : 104);
+  if (bottom){ x.fillStyle = opt.sub || "#8a5a2b"; x.font = `900 52px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; x.fillText(bottom, 252, 160); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+function sprite(tex, w, h){ const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthWrite:false})); s.scale.set(w, h, 1); s.renderOrder = 5; return s; }
+/* 沒有 3D 模型的主題：用單字卡上的插圖做成立牌 */
+function svgSprite(k, size){
+  const s = sprite(new THREE.Texture(), size, size*.9);
+  const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = 256; c.height = 230; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 256, 230);
+    s.material.map = new THREE.CanvasTexture(c); s.material.needsUpdate = true; };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 -40 90 80">${A[k].svg}</svg>`);
+  return s;
+}
+
+/* =====================================================================
+   三、10 隻低多邊形動物（動物路線）
+   ===================================================================== */
+const eyes = (g, y, z, dx, r=.035) => [-1,1].forEach(s => { ball(r, 0x1d1410, dx*s, y, z, g).castShadow = false; });
+const ANIMAL3D = {
+  rungay(){ const g = new THREE.Group(), f = 0x9a6234, sk = 0xf0b48a;
+    const b = ball(.32, f, 0, .38, 0, g); b.scale.set(1,1.1,.9);
+    const h = ball(.26, f, 0, .82, .05, g); const face = ball(.18, sk, 0, .8, .17, g); face.scale.set(1,.9,.6);
+    [-1,1].forEach(s => { ball(.08, sk, .25*s, .86, .02, g); cyl(.06,.06,.36,5,f,.3*s,.42,.1,g).rotation.z = .6*s; });
+    eyes(g, .86, .28, .07); const t = cyl(.04,.03,.6,5,f,-.05,.4,-.36,g); t.rotation.x = -.9; return g; },
+  puurung(){ const g = new THREE.Group(), f = 0x8a6a45;
+    const b = ball(.36, f, 0, .5, 0, g); b.scale.set(1,1.25,.9);
+    ball(.2, 0xe8d2a8, 0, .42, .2, g).scale.set(1,1.2,.5);
+    [-1,1].forEach(s => { cyl(.12,.12,.05,8,0xfff6d8,.13*s,.78,.27,g).rotation.x = Math.PI/2; ball(.06,0x1d1410,.13*s,.78,.31,g); cone(.06,.2,4,f,.2*s,1.02,0,g).rotation.z = -.3*s; });
+    cone(.05,.12,4,0xf0a830,0,.66,.33,g).rotation.x = Math.PI/2;
+    cyl(.18,.18,.12,6,0x6b4a33,0,.03,0,g); return g; },
+  huling(){ const g = new THREE.Group(), f = 0xd9a865;
+    box(.36,.32,.7,f,0,.42,0,g); [[-.12,.25],[.12,.25],[-.12,-.25],[.12,-.25]].forEach(([x,z]) => cyl(.05,.05,.3,5,f,x,.15,z,g));
+    const h = box(.32,.3,.3,f,0,.7,.38,g); box(.18,.14,.16,0xf3e2c2,0,.64,.58,g); ball(.05,0x1d1410,0,.7,.67,g);
+    [-1,1].forEach(s => { box(.08,.22,.12,0x8a5a32,.18*s,.66,.36,g); }); eyes(g,.78,.53,.08);
+    const t = cyl(.04,.03,.3,5,f,0,.62,-.42,g); t.rotation.x = -.6; return g; },
+  ngiyaw(){ const g = new THREE.Group(), f = 0xf0a24a;
+    const b = ball(.28, f, 0, .36, 0, g); b.scale.set(.9,1,1.3);
+    const h = ball(.24, f, 0, .7, .26, g); [-1,1].forEach(s => cone(.08,.18,4,f,.13*s,.92,.24,g));
+    ball(.12, 0xfbe6c6, 0, .64, .42, g).scale.set(1,.7,.6); eyes(g,.74,.46,.08); ball(.03,0xe8737a,0,.68,.5,g);
+    const t = cyl(.04,.035,.55,5,f,0,.5,-.42,g); t.rotation.x = -.4; return g; },
+  babuy(){ const g = new THREE.Group(), f = 0xf6b2bc;
+    const b = ball(.36, f, 0, .42, 0, g); b.scale.set(1,.9,1.3);
+    [[-.15,.25],[.15,.25],[-.15,-.25],[.15,-.25]].forEach(([x,z]) => cyl(.06,.06,.2,5,0xe39aa6,x,.1,z,g));
+    ball(.26, f, 0, .56, .38, g); const sn = cyl(.12,.12,.1,8,0xef8e9c,0,.52,.6,g); sn.rotation.x = Math.PI/2;
+    [-1,1].forEach(s => { ball(.025,0x8a3a48,.05*s,.52,.66,g); cone(.08,.14,4,f,.14*s,.8,.36,g).rotation.z = -.4*s; }); eyes(g,.64,.6,.1); return g; },
+  qowlit(){ const g = new THREE.Group(), f = 0xa8a29a;
+    const b = ball(.22, f, 0, .24, 0, g); b.scale.set(.9,.9,1.4);
+    const h = cone(.16,.32,6,f,0,.3,.36,g); h.rotation.x = Math.PI/2; ball(.03,0xe8737a,0,.3,.53,g);
+    [-1,1].forEach(s => { const e = cyl(.11,.11,.03,10,0xf2b8bc,.13*s,.46,.28,g); e.rotation.x = Math.PI/2; });
+    eyes(g,.36,.42,.06,.025); const t = cyl(.015,.01,.6,4,0xd9a0a0,0,.12,-.5,g); t.rotation.x = 1.3; return g; },
+  qsurux(){ const g = new THREE.Group();
+    const b = ball(.34, 0x6cbde0, 0, .62, 0, g); b.scale.set(.5,.8,1.3);
+    const t = cone(.24,.32,4,0x3f8fc0,0,.62,-.5,g); t.rotation.x = -Math.PI/2;
+    cone(.12,.2,4,0x3f8fc0,0,.95,0,g); eyes(g,.7,.32,.15,.04);
+    cyl(.05,.05,.3,5,0x8a6a45,0,.15,0,g); cyl(.3,.34,.06,8,0x4ab0d8,0,.03,0,g); // 小水窪
+    return g; },
+  mirit(){ const g = new THREE.Group(), f = 0xf6f1e4;
+    const b = ball(.34, f, 0, .5, 0, g); b.scale.set(.9,.85,1.25);
+    [[-.13,.22],[.13,.22],[-.13,-.22],[.13,-.22]].forEach(([x,z]) => cyl(.045,.045,.34,5,0x6b5a48,x,.17,z,g));
+    const h = box(.22,.26,.3,f,0,.8,.38,g); box(.14,.1,.12,0xf2d6cc,0,.72,.55,g); cone(.04,.14,4,0xe9e2d0,0,.6,.5,g).rotation.x = Math.PI;
+    [-1,1].forEach(s => { const hr = cone(.04,.24,4,0x8a6a44,.08*s,1.02,.3,g); hr.rotation.x = -.6; hr.rotation.z = -.3*s; }); eyes(g,.86,.53,.07); return g; },
+  rudux(){ const g = new THREE.Group(), f = 0xfffaf0;
+    const b = ball(.28, f, 0, .5, 0, g); b.scale.set(.85,1,1.1);
+    ball(.18, f, 0, .82, .14, g); [0,1,2].forEach(i => ball(.05, 0xe8463c, 0, 1, .08+i*.06, g));
+    cone(.05,.12,4,0xf0a830,0,.8,.33,g).rotation.x = Math.PI/2; ball(.04,0xe8463c,0,.7,.3,g); eyes(g,.86,.27,.08,.025);
+    cone(.16,.3,4,0xf2ead8,0,.66,-.3,g).rotation.x = -.8;
+    [-1,1].forEach(s => cyl(.02,.02,.26,4,0xe09030,.08*s,.13,0,g)); return g; },
+  qbhni(){ const g = new THREE.Group(), f = 0x5aa8e0;
+    cyl(.04,.05,.5,5,0x6b4a33,0,.25,0,g); box(.6,.05,.05,0x6b4a33,0,.5,0,g); // 樹枝
+    const b = ball(.2, f, 0, .7, 0, g); b.scale.set(.9,.9,1.3); ball(.12, 0xfde6a8, 0, .65, .12, g).scale.set(1,1,.6);
+    ball(.14, f, 0, .88, .14, g); cone(.04,.1,4,0xf0a830,0,.87,.3,g).rotation.x = Math.PI/2; eyes(g,.92,.25,.06,.022);
+    const w = box(.04,.14,.26,0x2f6fb5,.17,.72,-.02,g); box(.04,.14,.26,0x2f6fb5,-.17,.72,-.02,g);
+    cone(.08,.22,4,0x2f6fb5,0,.72,-.3,g).rotation.x = -1.7; return g; }
+};
+
+/* =====================================================================
+   四、闖關路（依主題產生，換主題就重畫）
+   ===================================================================== */
+const ROWS_Z = [5.4, 2.4, -.6, -3.6], XS = [-5.5,-3.3,-1.1,1.1,3.3,5.5], COUNTS = [6,6,6,5];
+const START_POS = new THREE.Vector3(-8.4, 0, 5.6), END_POS = new THREE.Vector3(-8, 0, -3.8);
+blockers.push([-8.4,5.6,2], [-8,-3.8,2.2]);
+ROWS_Z.forEach(z => XS.forEach(x => blockers.push([x, z, 1.3])));
+blockers.push([7.8,-.6,1.5],[-7.6,.9,1.5],[7.8,3.9,1.5]);
+riverPts.forEach(([x,z]) => blockers.push([x,z,1.2]));
+
+// 背景裝飾只畫一次
+for (let n=0, made=0; n<400 && made<46; n++){ const a = rnd()*Math.PI*2, r = 4+rnd()*9.5, x = Math.cos(a)*r, z = Math.sin(a)*r;
+  if (!free(x,z,.7)) continue; blockers.push([x,z,.7]); (made%3 ? pine : leafy)(x, z, .8+rnd()*.6); made++; }
+for (let n=0; n<60; n++){ const a = rnd()*Math.PI*2, r = 3+rnd()*10.5, x = Math.cos(a)*r, z = Math.sin(a)*r; if (!free(x,z,.3)) continue;
+  if (n%3===0) ball(.18+rnd()*.15, 0xcfcfc6, x, .1, z); else { const c = [0xf28aa0,0xffffff,0xc9a0f0,0xf6b04a][n%4]; ball(.07, c, x, .12, z).castShadow = false; } }
+
+/* 起點：部落小教室 */
+{ const g = new THREE.Group(); g.position.copy(START_POS); g.rotation.y = .35; scene.add(g);
+  box(2.2,1.2,1.6,0xb9874e,0,.6,0,g); const roof = cone(1.75,1.1,4,0xd8b86a,0,1.75,0,g); roof.rotation.y = Math.PI/4; roof.scale.set(1,1,.8);
+  box(.45,.75,.06,0x5a3a1a,0,.38,.81,g); [-.7,.7].forEach(x => box(.42,.32,.06,0xfff6d0,x,.75,.81,g));
+  const band = box(2.24,.16,1.64,TRUKU,0,.1,0,g);
+  const s = sprite(labelTex("部落小教室","起點",{cjkTop:true, topSize:70}), 2.6, 1.12); s.position.set(0, 3.1, 0); g.add(s); }
+/* 終點：寶藏屋 */
+let chestLid, treasureGlow;
+{ const g = new THREE.Group(); g.position.copy(END_POS); g.rotation.y = .5; scene.add(g);
+  box(2,1.1,1.6,0xa8743e,0,.55,0,g); const roof = cone(1.65,1,4,0xc9a050,0,1.6,0,g); roof.rotation.y = Math.PI/4; roof.scale.set(1,1,.8);
+  box(2.04,.16,1.64,TRUKU,0,.1,0,g);
+  const chest = new THREE.Group(); chest.position.set(0,.02,1.35); g.add(chest);
+  box(.8,.45,.5,0xc8862e,0,.23,0,chest); box(.82,.08,.52,0xf2c94c,0,.3,0,chest);
+  chestLid = new THREE.Group(); chestLid.position.set(0,.46,-.25); chest.add(chestLid); box(.82,.18,.5,0xe0a040,0,.08,.25,chestLid);
+  [[-.2,.6],[.15,.66],[0,.72]].forEach(([x,y]) => ball(.09,0xffe066,x,y,.05,chest));
+  treasureGlow = add(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshBasicMaterial({color:0xfff3a0, transparent:true, opacity:.25, depthWrite:false}), 0,.7,1.3, g, false);
+  const s = sprite(labelTex("寶藏屋","終點",{cjkTop:true, topSize:80, bg:"#fff4c8", line:"#c9961e"}), 2.4, 1.03); s.position.set(0, 3, 0); g.add(s); }
+
+const pathGroup = new THREE.Group(); scene.add(pathGroup);
+let P = [], tiles = [], idleObjs = [];
+const MISSIONS = [{n:1, title:"唸出三個字"},{n:2, title:"拼字挑戰"},{n:3, title:"聽音找動物"}];
+function buildPath(theme){
+  while (pathGroup.children.length) pathGroup.remove(pathGroup.children[0]);
+  tiles = []; idleObjs = [];
+  const w = theme.words, r2 = [];
+  // 第二輪：換個順序，避免同一隻動物連著出現
+  for (let i=0;i<w.length;i++) r2.push(w[(i*3+2) % w.length]);
+  const seq = [...w, ...r2]; const missionAt = {5:0, 12:1, 19:2};
+  const pos = []; ROWS_Z.forEach((z,r) => { const xs = r%2 ? XS.slice().reverse() : XS.slice(); xs.slice(0, COUNTS[r]).forEach(x => pos.push(new THREE.Vector3(x,0,z))); });
+  P = [{t:"start", p:START_POS.clone().add(new THREE.Vector3(1.4,0,.3))}];
+  let ai = 0;
+  pos.forEach((v,i) => P.push(missionAt[i]!==undefined ? {t:"m", m:missionAt[i], p:v} : {t:"a", k:seq[ai++], p:v}));
+  P.push({t:"end", p:END_POS.clone().add(new THREE.Vector3(1.3,0,1.6))});
+  // 路面（相鄰兩格之間的小石子）
+  for (let i=0;i<P.length-1;i++){ const a = P[i].p, b = P[i+1].p, d = a.distanceTo(b), n = Math.max(1, Math.round(d/.55)-1);
+    const turn = Math.abs(a.z-b.z) > .5 && Math.abs(a.x-b.x) < .5;
+    for (let j=1;j<=n;j++){ const t = j/(n+1); let x = a.x+(b.x-a.x)*t, z = a.z+(b.z-a.z)*t;
+      if (turn){ const side = a.x > 0 ? 1 : -1; x += side*Math.sin(t*Math.PI)*1.6; }
+      const st = cyl(.2,.22,.08,6,0xefe4cc,x,.06,z,pathGroup); st.castShadow = false; } }
+  // 每一格
+  P.forEach((c,i) => {
+    if (c.t === "start" || c.t === "end") return;
+    const g = new THREE.Group(); g.position.copy(c.p); pathGroup.add(g); g.userData.i = i;
+    if (c.t === "a"){
+      cyl(.9,.98,.22,9,0xd9c49a,0,.11,0,g); cyl(.78,.82,.06,9,0xfbf5e8,0,.25,0,g);
+      const model = ANIMAL3D[c.k] && theme.models ? ANIMAL3D[c.k]() : null;
+      if (model){ model.position.set(0,.28,-.2); model.scale.setScalar(1.7); model.rotation.y = (i%2?-.35:.35); g.add(model); idleObjs.push({o:model, ph:i*.7, base:model.rotation.y}); }
+      else { const s = svgSprite(c.k, 1.3); s.position.set(0, 1, -.1); g.add(s); }
+      const lab = sprite(labelTex(c.k, A[c.k].zh), 1.75, .75); lab.position.set(0, 2.25, 0); g.add(lab);
+    } else {
+      const star = cyl(1,1.05,.26,10,0xffd25e,0,.13,0,g); cyl(.82,.86,.06,10,0xfff4c8,0,.29,0,g);
+      const st = new THREE.Group(); st.position.set(0,1.1,0); g.add(st);
+      const pts = []; for (let k=0;k<10;k++){ const r = k%2 ? .2 : .48, a = k/10*Math.PI*2 + Math.PI/2; pts.push(new THREE.Vector2(Math.cos(a)*r, Math.sin(a)*r)); }
+      const sg = new THREE.ExtrudeGeometry(new THREE.Shape(pts), {depth:.14, bevelEnabled:false}); sg.translate(0,0,-.07);
+      add(sg, 0xf0743c, 0,0,0, st); idleObjs.push({o:st, spin:true, ph:i});
+      const lab = sprite(labelTex(`任務 ${c.m+1}`, MISSIONS[c.m].title, {cjkTop:true, topSize:78, bg:"#fff4c8", line:"#c9961e"}), 1.8, .77); lab.position.set(0, 2.25, 0); g.add(lab);
+    }
+    const num = sprite(labelTex(String(i), "", {topSize:120, bg:"#2f7a4f", fg:"#fff", line:"#fff"}), .55, .24); num.position.set(-.75, .55, .65); g.add(num);
+    tiles.push(g);
+  });
+}
+
+/* 棋子：穿太魯閣服飾的小族人 */
+const tokenGroup = new THREE.Group(); scene.add(tokenGroup);
+let tokens = [];
+function makeToken(color, label){
+  const g = new THREE.Group();
+  const body = cyl(.2,.26,.5,8,color,0,.35,0,g); cyl(.27,.27,.08,8,TRUKU,0,.18,0,g);
+  ball(.18,0xe8b896,0,.78,0,g); const hair = ball(.19,0x2a1d14,0,.84,-.03,g); hair.scale.set(1,.7,1);
+  const band = cyl(.19,.19,.06,10,TRUKU,0,.86,0,g);
+  [-1,1].forEach(s => { const a = cyl(.05,.05,.32,5,color,.24*s,.42,0,g); a.rotation.z = .3*s; });
+  const tag = sprite(labelTex(label, "", {topSize:120, bg:"#fff", fg:"#3e2a16", line:"#"+color.toString(16).padStart(6,"0")}), .7, .3); tag.position.set(0,1.35,0); g.add(tag);
+  const ring = add(new THREE.RingGeometry(.32,.42,20), new THREE.MeshBasicMaterial({color:0xffd25e, transparent:true, opacity:.9}), 0,.03,0, g, false); ring.rotation.x = -Math.PI/2; ring.visible = false;
+  g.userData.ring = ring; tokenGroup.add(g); return g;
+}
+const OFFS = [[-.35,.35],[.35,.35],[-.35,-.25],[.35,-.25]];
+function tokenSpot(i, ti){ const p = P[i].p, o = teams.length === 1 ? [0,.4] : OFFS[ti]; return new THREE.Vector3(p.x+o[0], P[i].t==="a"||P[i].t==="m" ? .28 : 0, p.z+o[1]); }
+function placeTokens(){
+  while (tokenGroup.children.length) tokenGroup.remove(tokenGroup.children[0]);
+  tokens = teams.map((t,i) => { const g = makeToken(parseInt(t.color.slice(1),16), teams.length===1 ? "★" : String(i+1)); g.position.copy(tokenSpot(t.pos, i)); return g; });
+  markActive();
+}
+function markActive(){ tokens.forEach((g,i) => g.userData.ring.visible = i === cur); }
+function hopTo(ti, i){
+  return new Promise(res => {
+    const g = tokens[ti], from = g.position.clone(), to = tokenSpot(i, ti), t0 = performance.now(), dur = 300;
+    g.rotation.y = Math.atan2(to.x-from.x, to.z-from.z);
+    const step = () => { const k = Math.min(1, (performance.now()-t0)/dur);
+      g.position.lerpVectors(from, to, k); g.position.y += Math.sin(k*Math.PI)*.6;
+      if (k < 1) requestAnimationFrame(step); else { sfx("hop"); res(); } };
+    step();
+  });
+}
+
+/* =====================================================================
+   五、相機：拖曳旋轉、縮放、跟著棋子
+   ===================================================================== */
+const view = {az:0, el:.82, dist:34, target:new THREE.Vector3(0,0,.9)};
+const goal = {az:0, el:.82, dist:34, target:new THREE.Vector3(0,0,.9)};
+function fitDist(){ const a = innerWidth/innerHeight; return a < 1 ? 48 : a < 1.4 ? 38 : 33; }
+function homeView(){ goal.az = 0; goal.el = .82; goal.dist = fitDist(); goal.target.set(0,0,.9); }
+function follow(v){ goal.target.set(v.x, 0, v.z); goal.dist = Math.min(goal.dist, 21); }
+function applyCam(){
+  view.az += (goal.az-view.az)*.12; view.el += (goal.el-view.el)*.12; view.dist += (goal.dist-view.dist)*.1; view.target.lerp(goal.target, .1);
+  const r = view.dist; camera.position.set(view.target.x + r*Math.sin(view.az)*Math.cos(view.el), r*Math.sin(view.el), view.target.z + r*Math.cos(view.az)*Math.cos(view.el));
+  camera.lookAt(view.target);
+}
+let drag = null, pinch = null, moved = 0;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag = drag || {}; drag[e.pointerId] = {x:e.clientX, y:e.clientY}; moved = 0; });
+cv.addEventListener("pointermove", e => {
+  if (!drag || !drag[e.pointerId]) return;
+  const ids = Object.keys(drag), p = drag[e.pointerId];
+  if (ids.length === 2){ const [a,b] = ids.map(k => drag[k]); const d0 = Math.hypot(a.x-b.x, a.y-b.y); p.x = e.clientX; p.y = e.clientY;
+    const d1 = Math.hypot(drag[ids[0]].x-drag[ids[1]].x, drag[ids[0]].y-drag[ids[1]].y); goal.dist = Math.max(10, Math.min(55, goal.dist*d0/Math.max(1,d1))); moved += 10; return; }
+  const dx = e.clientX-p.x, dy = e.clientY-p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx)+Math.abs(dy);
+  goal.az -= dx*.006; goal.el = Math.max(.35, Math.min(1.4, goal.el + dy*.004));
+});
+const up = e => { if (drag){ delete drag[e.pointerId]; if (!Object.keys(drag).length) drag = null; } };
+cv.addEventListener("pointerup", e => { if (moved < 8) pick(e); up(e); });
+cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => { e.preventDefault(); goal.dist = Math.max(10, Math.min(55, goal.dist*(e.deltaY > 0 ? 1.1 : .9))); }, {passive:false});
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(e){
+  if (busy || $("#mask").classList.contains("show")) return;
+  mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(tiles, true)[0]; if (!hit) return;
+  let o = hit.object; while (o && o.userData.i === undefined) o = o.parent;
+  const c = o && P[o.userData.i]; if (c && c.t === "a") wordCard(c.k);
+}
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", () => { resize(); if (!teams.length) homeView(); });
+
+/* 動畫 */
+const clock = new THREE.Clock();
+function loop(){
+  const t = clock.getElapsedTime();
+  idleObjs.forEach(d => { if (d.spin){ d.o.rotation.y = t*1.5 + d.ph; d.o.position.y = 1.1 + Math.sin(t*2+d.ph)*.08; } else { d.o.rotation.y = d.base + Math.sin(t*.8+d.ph)*.25; d.o.position.y = .28 + Math.abs(Math.sin(t*1.6+d.ph))*.04; } });
+  clouds.forEach((c,i) => { c.position.x += .004*(i%2?1:-1); if (c.position.x > 22) c.position.x = -22; if (c.position.x < -22) c.position.x = 22; });
+  foam.forEach((f,i) => { const k = ((t*.25 + i/foam.length) % 1); const p = river.getPoint(k); f.position.set(p.x + Math.sin(i)*.3, .14, p.z); });
+  raft.position.x = -17 + Math.sin(t*.2)*1.5; raft.rotation.y = Math.sin(t*.3)*.3;
+  if (treasureGlow) treasureGlow.material.opacity = .18 + Math.sin(t*2)*.08;
+  tokens.forEach((g,i) => { if (g.userData.ring.visible) g.userData.ring.rotation.z = t; });
+  applyCam(); renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+
+/* 音效（簡單的電子音） */
+let sfxOn = true, actx = null;
+function sfx(kind){
+  if (!sfxOn) return;
+  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
+    const n = actx.currentTime, f = {hop:520, ok:880, bad:220, star:1040}[kind] || 440; o.type = kind==="bad" ? "sawtooth" : "triangle";
+    o.frequency.setValueAtTime(f, n); if (kind==="ok"||kind==="star") o.frequency.exponentialRampToValueAtTime(f*1.5, n+.15);
+    g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n+(kind==="hop"?.08:.3)); o.start(n); o.stop(n+.32); } catch(e){}
+}
+
+/* =====================================================================
+   六、遊戲流程（登入、答題、任務、紀錄：和平面版相同）
+   ===================================================================== */
+const COLORS = ["#e8463c","#3c7cb8","#f0a830","#8a4fb8"];
+const $ = s => document.querySelector(s);
+let teams = [], cur = 0, busy = false, mode = "group", me = null, tally = null, theme = THEMES[0];
+const LAST = () => P.length - 1;
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pickOthers = (k, n) => shuffle(KEYS.filter(x=>x!==k)).slice(0,n);
 const randKey = () => KEYS[Math.random()*KEYS.length|0];
 function show(html){ $("#card").innerHTML = html; $("#mask").classList.add("show"); $("#card").scrollTop = 0; }
 function hide(){ $("#mask").classList.remove("show"); }
-const playBtn = (k, id="pl", label="🔊 聽發音") => hasAudio(k) ? `<button class="sec" id="${id}">${label}</button>` : "";
-
-/* 送出紀錄（不會卡住遊戲；失敗就算了） */
-function log(action, data){
-  if (mode !== "solo" || !me) return;
-  api(action, Object.assign({seat:me.seat, pin:me.pin, mode:"個人"}, data)).catch(()=>{});
-}
-function record(word, qtype, correct){
-  if (mode !== "solo") return;
-  tally.total++; if (correct) tally.right++;
-  log("logAnswer", {word, qtype, correct});
-}
-
-/* ---------- 地圖 ---------- */
-function drawTokens(){
-  const g = $("#tokens"); g.innerHTML = "";
-  const offs = teams.length === 1 ? [[0,-40]] : [[-30,-34],[30,-34],[-30,30],[30,30]];
-  teams.forEach((t,i)=>{
-    const p = P[t.pos], o = offs[i];
-    const el = document.createElementNS(NS,"g");
-    el.setAttribute("class","tok");
-    el.setAttribute("transform",`translate(${p.x+o[0]},${p.y+o[1]})`);
-    el.innerHTML = `<ellipse cx="2" cy="20" rx="16" ry="5" fill="#000" opacity=".25"/>
-      <path d="M0,18 C-16,18 -14,-2 -10,-8 A12,12 0 1 1 10,-8 C14,-2 16,18 0,18Z" fill="${t.color}" stroke="#fff" stroke-width="3.5"/>
-      <circle cy="-14" r="5" fill="#fff" opacity=".6"/>
-      <text y="10" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="sans-serif">${teams.length===1?"★":i+1}</text>`;
-    g.appendChild(el);
-  });
-}
-function drawHits(){
-  const g = $("#hits"); g.innerHTML = "";
-  P.forEach(p=>{ if(p.t!=="a") return;
-    const el = document.createElementNS(NS,"g"); el.setAttribute("class","hit");
-    el.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="84" fill="transparent"/>`;
-    el.addEventListener("click", ()=>{ if(!busy) wordCard(p.k); });
-    g.appendChild(el);
-  });
-}
+const playBtn = (k, id="pl", label="🔊 聽發音") => hasAudio(k) ? `<button class="b sec" id="${id}">${label}</button>` : "";
+function setTheme(t){ theme = t; KEYS = t.words.slice(); buildPath(t); $("#themeName").textContent = `${t.name}・三棧國小`; try{ localStorage.setItem("truku_theme", t.id); }catch(e){} }
+function log(action, data){ if (mode !== "solo" || !me) return; api(action, Object.assign({seat:me.seat, pin:me.pin, mode:"個人・"+theme.name}, data)).catch(()=>{}); }
+function record(word, qtype, correct){ if (mode !== "solo") return; tally.total++; if (correct) tally.right++; log("logAnswer", {word, qtype, correct}); }
 function renderPanel(){
-  $("#teams").innerHTML = teams.map((t,i)=>`<div class="team ${i===cur?'active':''}"><span class="dot" style="background:${t.color}"></span><span class="nm">${esc(t.name)}</span><span>${t.pos===LAST?'🏆':'第'+t.pos+'格'}</span><span class="st">⭐${t.stars}</span></div>`).join("");
-  $("#turn").innerHTML = !teams.length ? "準備開始" : mode==="solo" ? `🧒 ${esc(me.seat)} 號 ${esc(me.name)} 闖關中` : `輪到：<span style="color:${teams[cur].color}">${esc(teams[cur].name)}</span>`;
+  $("#teams").innerHTML = teams.map((t,i)=>`<div class="team ${i===cur?'active':''}"><span class="dot" style="background:${t.color}"></span><span class="nm">${esc(t.name)}</span><span>${t.pos===LAST()?'🏆':'第'+t.pos+'格'}</span><span class="st">⭐${t.stars}</span></div>`).join("");
+  $("#turn").innerHTML = !teams.length ? "選好主題就出發吧！" : mode==="solo" ? `🧒 ${esc(me.seat)} 號 ${esc(me.name)} 闖關中` : `輪到：<span style="color:${teams[cur].color}">${esc(teams[cur].name)}</span>`;
+  markActive();
 }
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function setDice(n){ $("#dice").innerHTML = [...Array(9)].map((_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join(""); }
-function netInfo(n){
-  const where = ONLINE ? "雲端資料庫" : "本機示範模式";
-  $("#net").textContent = n < 0 ? `⚠️ 連不到資料庫，暫時沒有發音` : `${where}・已載入 ${n}/${KEYS.length} 個發音`;
-}
+function netInfo(n){ $("#net").textContent = n < 0 ? "⚠️ 連不到資料庫，暫時沒有發音" : `${ONLINE?"雲端資料庫":"本機示範模式"}・已載入 ${n} 個發音`; }
 
-/* ---------- 首頁 ---------- */
+/* 首頁：選主題＋選模式 */
 function home(){
-  teams = []; me = null; drawTokens(); renderPanel(); $("#rollBtn").disabled = true;
-  show(`<h2>🌿 太魯閣族語學習島</h2><div class="sub">動物路線・蛇形闖關　從部落小教室出發，走到寶藏屋！</div>
+  teams = []; me = null; placeTokens(); renderPanel(); $("#rollBtn").disabled = true; homeView();
+  const soon = ["🌿 植物路線","🔢 數字路線","💬 日常用語"].filter(n => !THEMES.some(t => n.includes(t.name)));
+  show(`<h2>🏝️ 太魯閣族語學習島</h2><div class="sub">選一條路線，從部落小教室出發，走到寶藏屋！</div>
+    <div class="themes">${THEMES.map(t=>`<div class="theme ${t.id===theme.id?'sel':''}" data-t="${t.id}"><div class="ic">${t.icon}</div><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></div>`).join("")}
+      ${soon.map(n=>`<div class="theme soon"><div class="ic">${n.split(" ")[0]}</div><b>${n.split(" ")[1]}</b><small>之後加入</small></div>`).join("")}</div>
     <div class="modes">
-      <div class="mode" id="mSolo"><div class="ic">🧒</div><h3>個人闖關</h3><p>用自己的名字登入，<br>一個人在平板上玩，成績會記錄下來</p></div>
-      <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，<br>老師當裁判</p></div>
+      <div class="mode" id="mSolo"><div class="ic">🧒</div><h3>個人闖關</h3><p>用自己的名字登入，一個人在平板上玩，成績會記錄下來</p></div>
+      <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，老師當裁判</p></div>
     </div>
-    <div class="btns"><button class="sec" id="hw">📖 先複習單字卡</button></div>
+    <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
     ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}`);
-  $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = ()=>wordCard(KEYS[0]);
+  document.querySelectorAll(".theme[data-t]").forEach(el => el.onclick = () => { setTheme(THEMES.find(t=>t.id===el.dataset.t)); home(); });
+  $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide;
 }
-
-/* ---------- 個人登入 ---------- */
 async function loginNames(){
-  show(`<h2>🧒 你是誰？</h2><div class="sub">點自己的名字</div><div class="names" id="nm">載入名單中…</div><div class="btns"><button class="sec" id="bk">◀ 回首頁</button></div>`);
+  show(`<h2>🧒 你是誰？</h2><div class="sub">點自己的名字</div><div class="names" id="nm">載入名單中…</div><div class="btns"><button class="b sec" id="bk">◀ 回首頁</button></div>`);
   $("#bk").onclick = home;
-  try {
-    const r = await api("roster");
+  try { const r = await api("roster");
     $("#nm").innerHTML = r.roster.map(s=>`<button data-s="${esc(s.seat)}" data-n="${esc(s.name)}"><small>${esc(s.seat)} 號</small>${esc(s.name)}</button>`).join("");
     document.querySelectorAll("#nm button").forEach(b=>b.onclick=()=>pinPad(b.dataset.s, b.dataset.n));
   } catch(e){ $("#nm").textContent = "⚠️ 讀不到名單：" + e.message; }
@@ -769,213 +518,157 @@ async function loginNames(){
 function pinPad(seat, name){
   let pin = "";
   show(`<h2>${esc(seat)} 號 ${esc(name)}</h2><div class="sub">輸入你的 4 位數密碼</div><div class="pin" id="pd"></div><div class="msg bad" id="pm"></div>
-    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button class="sec" data-n="c">清除</button><button data-n="0">0</button><button class="sec" data-n="b">⌫</button></div>
-    <div class="btns"><button class="sec" id="bk">◀ 換人</button></div>`);
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-n="c">清除</button><button data-n="0">0</button><button data-n="b">⌫</button></div>
+    <div class="btns"><button class="b sec" id="bk">◀ 換人</button></div>`);
   const draw = ()=>{ $("#pd").innerHTML = [0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join(""); };
   draw(); $("#bk").onclick = loginNames;
   document.querySelectorAll(".pad button").forEach(b=>b.onclick=async ()=>{
-    const n = b.dataset.n;
-    if (n==="c") pin = ""; else if (n==="b") pin = pin.slice(0,-1); else if (pin.length<4) pin += n;
+    const n = b.dataset.n; if (n==="c") pin = ""; else if (n==="b") pin = pin.slice(0,-1); else if (pin.length<4) pin += n;
     draw(); $("#pm").textContent = "";
-    if (pin.length===4){
-      $("#pm").textContent = "登入中…";
+    if (pin.length===4){ $("#pm").textContent = "登入中…";
       try { const r = await api("login",{seat, pin}); me = {seat:r.seat, name:r.name, pin}; startSolo(); }
-      catch(e){ $("#pm").textContent = "密碼不對，再試一次"; pin = ""; draw(); }
-    }
+      catch(e){ $("#pm").textContent = "密碼不對，再試一次"; pin = ""; draw(); } }
   });
 }
-function startSolo(){
-  mode = "solo"; cur = 0;
-  teams = [{name:me.name, color:"#e8463c", pos:0, stars:0, done:false}];
-  tally = {total:0, right:0, t0:Date.now()};
-  hide(); drawTokens(); renderPanel(); $("#rollBtn").disabled = false;
-}
-
-/* ---------- 分組 ---------- */
+function startSolo(){ mode = "solo"; cur = 0; teams = [{name:me.name, color:"#e8463c", pos:0, stars:0, done:false}]; tally = {total:0, right:0, t0:Date.now()};
+  hide(); placeTokens(); renderPanel(); follow(P[0].p); $("#rollBtn").disabled = false; }
 function groupSetup(){
   let n = 2; const names = ["第一組","第二組","第三組","第四組"];
   const render = () => {
     show(`<h2>👨‍👩‍👧‍👦 全班分組</h2><div class="sub">先到寶藏屋、星星最多的隊伍獲勝！</div>
-    <div class="cnt">幾組一起玩？ ${[1,2,3,4].map(k=>`<button class="sec ${k===n?'sel':''}" data-n="${k}">${k} 組</button>`).join("")}</div>
+    <div class="cnt">幾組一起玩？ ${[1,2,3,4].map(k=>`<button class="b sec ${k===n?'sel':''}" data-n="${k}">${k} 組</button>`).join(" ")}</div>
     <div class="setupTeams">${[...Array(n)].map((_,i)=>`<div class="row"><span class="dot" style="background:${COLORS[i]};width:1.6em;height:1.6em"></span><input class="tn" id="tn${i}" value="${esc(names[i])}"></div>`).join("")}</div>
     <div class="sub" style="font-size:.85em">動物格答題：答對⭐+1、答錯退 2 格｜任務格完成⭐+2｜抵達寶藏屋⭐+3</div>
-    <div class="btns"><button class="sec" id="bk">◀ 回首頁</button><button class="green" id="go">出發！</button></div>`);
+    <div class="btns"><button class="b sec" id="bk">◀ 回首頁</button><button class="b green" id="go">出發！</button></div>`);
     document.querySelectorAll(".cnt button").forEach(b=>b.onclick=()=>{ for(let i=0;i<n;i++){const el=$("#tn"+i); if(el) names[i]=el.value;} n=+b.dataset.n; render(); });
     $("#bk").onclick = home;
-    $("#go").onclick = () => {
-      mode = "group"; me = null;
+    $("#go").onclick = () => { mode = "group"; me = null;
       teams = [...Array(n)].map((_,i)=>({name:($("#tn"+i).value||names[i]).trim(), color:COLORS[i], pos:0, stars:0, done:false}));
-      cur = 0; hide(); drawTokens(); renderPanel(); $("#rollBtn").disabled = false;
-    };
+      cur = 0; hide(); placeTokens(); renderPanel(); follow(P[0].p); $("#rollBtn").disabled = false; };
   };
   render();
 }
-
-/* ---------- 擲骰與移動 ---------- */
 async function moveTo(t, target){
-  const step = target > t.pos ? 1 : -1;
-  while (t.pos !== target){ t.pos += step; drawTokens(); await sleep(300); }
+  const ti = teams.indexOf(t), step = target > t.pos ? 1 : -1;
+  while (t.pos !== target){ t.pos += step; follow(P[t.pos].p); await hopTo(ti, t.pos); await sleep(60); }
   renderPanel();
 }
 async function roll(){
   if (busy || !teams.length || $("#rollBtn").disabled) return;
   busy = true; $("#rollBtn").disabled = true;
-  const d = $("#dice"); d.classList.add("roll");
-  let n = 1;
+  const d = $("#dice"); d.classList.add("roll"); let n = 1;
   for (let i=0;i<10;i++){ n = 1 + (Math.random()*6|0); setDice(n); await sleep(70); }
   d.classList.remove("roll");
-  const t = teams[cur];
-  await sleep(250);
-  await moveTo(t, Math.min(LAST, t.pos + n));
-  await land(t);
-  nextTurn();
+  const t = teams[cur]; follow(P[t.pos].p); await sleep(350);
+  await moveTo(t, Math.min(LAST(), t.pos + n)); await sleep(250);
+  await land(t); nextTurn();
 }
-function land(t){
-  const p = P[t.pos];
+function land(t){ const p = P[t.pos];
   if (p.t === "a") return quiz(t, p.k);
   if (p.t === "m") return mode==="solo" ? soloMission(t, p.m) : groupMission(t, p.m);
   if (p.t === "end") return finish(t);
-  return Promise.resolve();
-}
-
-/* ---------- 動物格 ---------- */
+  return Promise.resolve(); }
 function quiz(t, k){
   return new Promise(resolve=>{
-    const type = Math.random() < .5 ? "pic" : "word";
-    const opts = shuffle([k, ...pickOthers(k,3)]);
-    const head = type === "pic"
-      ? `<div class="sub">${esc(t.name)}　看圖選出正確的太魯閣語</div><div>${svgOf(k,"big")}</div>`
+    const type = Math.random() < .5 ? "pic" : "word", opts = shuffle([k, ...pickOthers(k,3)]);
+    const head = type === "pic" ? `<div class="sub">${esc(t.name)}　看圖選出正確的太魯閣語</div><div>${svgOf(k,"big")}</div>`
       : `<div class="sub">${esc(t.name)}　這個太魯閣語是哪一種動物？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k)}</div>`;
-    const body = opts.map(o=> type==="pic"
-      ? `<div class="opt word" data-k="${o}">${o}</div>`
-      : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
+    const body = opts.map(o=> type==="pic" ? `<div class="opt word" data-k="${o}">${o}</div>` : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
     show(`<h2>🐾 動物格挑戰</h2>${head}<div class="opts">${body}</div><div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
-    if ($("#pl")) { $("#pl").onclick=()=>play(k); play(k); }
+    if ($("#pl")){ $("#pl").onclick=()=>play(k); play(k); }
     document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
       const right = el.dataset.k === k;
       document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
       if (!right) el.classList.add("bad");
-      play(k); record(k, type==="pic"?"看圖選字":"看字選圖", right);
+      sfx(right?"ok":"bad"); setTimeout(()=>play(k), 250); record(k, type==="pic"?"看圖選字":"看字選圖", right);
       $("#msg").className = "msg " + (right?"ok":"bad");
       $("#msg").innerHTML = right ? `答對了！<span class="word">${k}</span> = ${A[k].zh}　⭐+1` : `正確答案是 <span class="word">${k}</span>（${A[k].zh}），退後 2 格`;
-      $("#nx").innerHTML = `${playBtn(k,"pl2","🔊 再聽一次")}<button class="green" id="ok">繼續</button>`;
+      $("#nx").innerHTML = `${playBtn(k,"pl2","🔊 再聽一次")}<button class="b green" id="ok">繼續</button>`;
       if ($("#pl2")) $("#pl2").onclick=()=>play(k);
-      $("#ok").onclick = async ()=>{ hide();
-        if (right){ t.stars++; renderPanel(); } else { await moveTo(t, Math.max(0, t.pos-2)); }
-        resolve(); };
+      $("#ok").onclick = async ()=>{ hide(); if (right){ t.stars++; sfx("star"); renderPanel(); } else await moveTo(t, Math.max(0, t.pos-2)); resolve(); };
     });
   });
 }
 function prevAnimals(pos, n=3){ const out=[]; for(let i=pos-1;i>=1&&out.length<n;i--) if(P[i].t==="a"&&!out.includes(P[i].k)) out.unshift(P[i].k); for(const k of shuffle(KEYS)){ if(out.length>=n) break; if(!out.includes(k)) out.push(k); } return out; }
-async function bonus(t, stars, move){
-  t.stars += stars; renderPanel();
-  if (move){ await moveTo(t, Math.min(LAST, t.pos+move)); if (t.pos===LAST) await finish(t); }
-}
-
-/* ---------- 任務格：個人闖關（自動判斷） ---------- */
+async function bonus(t, stars, move){ t.stars += stars; sfx("star"); renderPanel(); if (move){ await moveTo(t, Math.min(LAST(), t.pos+move)); if (t.pos===LAST()) await finish(t); } }
 function soloMission(t, m){
   return new Promise(resolve=>{
-    const end = async (ok, word, qtype, move)=>{ hide(); if(ok) await bonus(t, 2, move); resolve(); };
+    const end = async (ok, move)=>{ hide(); if(ok) await bonus(t, 2, move); resolve(); };
     if (m === 0){
-      // 依照族語單字的順序，點出 3 隻動物
       const ks = prevAnimals(t.pos, 3), order = shuffle(ks); let step = 0, miss = false;
-      show(`<h2>⭐ 特殊任務 1</h2><div class="sub">照順序點出這 3 個族語單字的動物！（先唸唸看再點）</div>
+      show(`<h2>⭐ 任務 1：唸出三個字</h2><div class="sub">照順序點出這 3 個族語單字的動物！（先唸唸看再點）</div>
         <div class="seqw">${order.map((k,i)=>`<span id="sq${i}" class="word">${k}</span>`).join("")}</div>
-        <div class="rec">${order.some(hasAudio)?'<button class="sec" id="pl">🔊 依序播放</button>':''}</div>
-        <div class="hint" id="hint">${shuffle(ks).map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+        <div class="rec">${order.some(hasAudio)?'<button class="b sec" id="pl">🔊 依序播放</button>':''}</div>
+        <div class="hintrow" id="hint">${shuffle(ks).map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if ($("#pl")) $("#pl").onclick = ()=>playSeq(order);
       document.querySelectorAll("#hint .h").forEach(el=>el.onclick=()=>{
         if (step>=order.length || el.classList.contains("ok")) return;
         const want = order[step];
-        if (el.dataset.k === want){ el.classList.add("ok"); el.innerHTML += `<b>${step+1}</b>`; $("#sq"+step).classList.add("done"); play(want); step++; }
-        else { miss = true; el.classList.add("bad"); setTimeout(()=>el.classList.remove("bad"),500); }
-        if (step===order.length){
-          const ok = !miss; record(order.join(","), "任務1", ok);
-          $("#hint").classList.add("rev");
+        if (el.dataset.k === want){ el.classList.add("ok"); el.innerHTML += `<b>${step+1}</b>`; $("#sq"+step).classList.add("done"); play(want); sfx("ok"); step++; }
+        else { miss = true; sfx("bad"); el.classList.add("bad"); setTimeout(()=>el.classList.remove("bad"),500); }
+        if (step===order.length){ const ok = !miss; record(order.join(","), "任務1", ok); $("#hint").classList.add("rev");
           $("#msg").className = "msg "+(ok?"ok":"bad"); $("#msg").textContent = ok ? "全部一次答對！⭐+2" : "完成了！下次試試一次都不點錯";
-          $("#nx").innerHTML = `<button class="green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(ok);
-        }
+          $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(ok); }
       });
     } else if (m === 1){
-      // 拼字挑戰
-      const k = randKey(); const letters = k.split("");
+      const k = randKey(), letters = k.split("");
       const extra = shuffle("abcdeghiklmnopqrstuwxy".split("").filter(c=>!letters.includes(c))).slice(0,2);
-      const pool = shuffle([...letters, ...extra].map((c,i)=>({c,i})));
-      let typed = [];
-      show(`<h2>⭐ 特殊任務 2</h2><div class="sub">族語拼字挑戰：把這隻動物的太魯閣語拼出來！</div>
-        <div>${svgOf(k,"big")}</div><div class="rec">${playBtn(k)}</div>
-        <div class="spell word" id="sp"></div>
+      const pool = shuffle([...letters, ...extra].map((c,i)=>({c,i}))); let typed = [], usedTip = false;
+      show(`<h2>⭐ 任務 2：拼字挑戰</h2><div class="sub">把這隻動物的太魯閣語拼出來！</div>
+        <div>${svgOf(k,"big")}</div><div class="rec">${playBtn(k)}</div><div class="spell word" id="sp"></div>
         <div class="letters" id="lt">${pool.map(p=>`<button data-i="${p.i}" data-c="${p.c}">${p.c}</button>`).join("")}</div>
-        <div class="btns" id="ctl"><button class="sec" id="bs">⌫ 退一格</button><button class="sec" id="tip">💡 提示第一個字母</button></div>
+        <div class="btns" id="ctl"><button class="b sec" id="bs">⌫ 退一格</button><button class="b sec" id="tip">💡 提示第一個字母</button></div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if ($("#pl")) $("#pl").onclick = ()=>play(k);
-      let usedTip = false;
-      const draw = ()=>{ $("#sp").textContent = typed.map(x=>x.c).join("") || " ";
-        document.querySelectorAll("#lt button").forEach(b=>b.disabled = typed.some(x=>x.i==b.dataset.i)); };
-      const check = ()=>{
-        if (typed.length < letters.length) return;
-        const ok = typed.map(x=>x.c).join("") === k;
-        if (ok){
-          record(k, "任務2拼字", !usedTip); play(k);
+      const draw = ()=>{ $("#sp").textContent = typed.map(x=>x.c).join("") || " "; document.querySelectorAll("#lt button").forEach(b=>b.disabled = typed.some(x=>x.i==b.dataset.i)); };
+      const check = ()=>{ if (typed.length < letters.length) return;
+        if (typed.map(x=>x.c).join("") === k){ record(k, "任務2拼字", !usedTip); play(k); sfx("ok");
           $("#msg").className="msg ok"; $("#msg").innerHTML = `拼對了！<span class="word">${k}</span> = ${A[k].zh}　⭐+2`;
           $("#lt").style.pointerEvents="none"; $("#ctl").style.display="none";
-          $("#nx").innerHTML = `<button class="green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(true);
-        } else { $("#msg").className="msg bad"; $("#msg").textContent = "還不對喔，退格修改看看"; }
-      };
+          $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(true); }
+        else { sfx("bad"); $("#msg").className="msg bad"; $("#msg").textContent = "還不對喔，退格修改看看"; } };
       document.querySelectorAll("#lt button").forEach(b=>b.onclick=()=>{ if(typed.length<letters.length){ typed.push({c:b.dataset.c,i:b.dataset.i}); draw(); check(); } });
       $("#bs").onclick = ()=>{ typed.pop(); $("#msg").textContent=""; draw(); };
       $("#tip").onclick = ()=>{ usedTip = true; $("#msg").className="msg"; $("#msg").innerHTML = `第一個字母是 <span class="word">${k[0]}</span>`; };
       draw();
     } else {
-      // 聽音辨字
-      const k = KEYS.filter(hasAudio).length ? shuffle(KEYS.filter(hasAudio))[0] : randKey();
-      const opts = shuffle([k, ...pickOthers(k,3)]);
-      const listen = hasAudio(k);
-      show(`<h2>⭐ 特殊任務 3</h2><div class="sub">${listen?"聽族語發音，選出正確的動物！":"讀族語單字，選出正確的動物！"}答對前進 2 格</div>
-        ${listen?'<div class="btns"><button class="sec" id="pl">🔊 播放發音</button></div>':`<div class="wordbig word">${k}</div>`}
+      const k = KEYS.filter(hasAudio).length ? shuffle(KEYS.filter(hasAudio))[0] : randKey(), opts = shuffle([k, ...pickOthers(k,3)]), listen = hasAudio(k);
+      show(`<h2>⭐ 任務 3：聽音找動物</h2><div class="sub">${listen?"聽族語發音，選出正確的動物！":"讀族語單字，選出正確的動物！"}答對前進 2 格</div>
+        ${listen?'<div class="btns"><button class="b sec" id="pl">🔊 播放發音</button></div>':`<div class="wordbig word">${k}</div>`}
         <div class="opts">${opts.map(o=>`<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("")}</div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if (listen){ $("#pl").onclick = ()=>play(k); play(k); }
       document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
         const right = el.dataset.k === k;
         document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
-        if(!right) el.classList.add("bad");
-        record(k, "任務3聽音", right);
+        if(!right) el.classList.add("bad"); sfx(right?"ok":"bad"); record(k, "任務3聽音", right);
         $("#msg").className = "msg " + (right?"ok":"bad");
         $("#msg").innerHTML = right ? `答對了！<span class="word">${k}</span>　⭐+2，前進 2 格` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
-        $("#nx").innerHTML = `<button class="green" id="ok">繼續</button>`;
-        $("#ok").onclick = ()=>end(right, k, "", 2);
+        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(right, 2);
       });
     }
   });
 }
-
-/* ---------- 任務格：全班分組（老師當裁判） ---------- */
 function groupMission(t, m){
   return new Promise(resolve=>{
     const done = async (ok, move)=>{ hide(); if(ok) await bonus(t, 2, move); resolve(); };
-    if (m === 0){
-      const prev = prevAnimals(t.pos, 3);
-      show(`<h2>⭐ 特殊任務 1</h2><div class="sub">${esc(t.name)}　請唸出這 3 個動物的太魯閣語！</div>
-        <div class="hint" id="hint">${prev.map(k=>`<div class="h">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
-        <div class="btns"><button class="sec" id="rv">👀 看答案${prev.some(hasAudio)?"＋聽發音":""}</button></div>
-        <div class="btns"><button class="green" id="y">✔ 全部唸對（⭐+2）</button><button class="red" id="n">✘ 還要加油</button></div>`);
+    if (m === 0){ const prev = prevAnimals(t.pos, 3);
+      show(`<h2>⭐ 任務 1：唸出三個字</h2><div class="sub">${esc(t.name)}　請唸出這 3 個動物的太魯閣語！</div>
+        <div class="hintrow" id="hint">${prev.map(k=>`<div class="h">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+        <div class="btns"><button class="b sec" id="rv">👀 看答案${prev.some(hasAudio)?"＋聽發音":""}</button></div>
+        <div class="btns"><button class="b green" id="y">✔ 全部唸對（⭐+2）</button><button class="b red" id="n">✘ 還要加油</button></div>`);
       $("#rv").onclick = ()=>{ $("#hint").classList.add("rev"); playSeq(prev, 1400); };
       $("#y").onclick = ()=>done(true); $("#n").onclick = ()=>done(false);
-    } else if (m === 1){
-      const k = randKey(); let open = false;
-      show(`<h2>⭐ 特殊任務 2</h2><div class="sub">${esc(t.name)}　派一位同學上台比手畫腳，其他人用太魯閣語猜！</div>
+    } else if (m === 1){ const k = randKey(); let open = false;
+      show(`<h2>⭐ 任務 2：比手畫腳</h2><div class="sub">${esc(t.name)}　派一位同學上台比手畫腳，其他人用太魯閣語猜！</div>
         <div class="secret" id="sc">（只給表演的同學看）點我看題目</div>
-        <div class="btns"><button class="green" id="y">✔ 猜對了（⭐+2）</button><button class="red" id="n">✘ 沒猜到</button></div>`);
+        <div class="btns"><button class="b green" id="y">✔ 猜對了（⭐+2）</button><button class="b red" id="n">✘ 沒猜到</button></div>`);
       $("#sc").onclick = ()=>{ open = !open; $("#sc").innerHTML = open ? `${svgOf(k,"big")}<div class="word">${k}　${A[k].zh}</div>` : "（只給表演的同學看）點我看題目"; };
       $("#y").onclick = ()=>done(true); $("#n").onclick = ()=>done(false);
-    } else {
-      const k = KEYS.filter(hasAudio).length ? shuffle(KEYS.filter(hasAudio))[0] : randKey();
-      const opts = shuffle([k, ...pickOthers(k,3)]);
-      show(`<h2>⭐ 特殊任務 3</h2><div class="sub">${esc(t.name)}　聽族語發音，選出正確的動物！答對前進 2 格</div>
-        <div class="btns">${playBtn(k,"pl","🔊 播放發音")}<button class="sec" id="tc">👩‍🏫 老師唸（顯示單字）</button></div>
-        <div class="msg" id="tw"></div>
+    } else { const k = KEYS.filter(hasAudio).length ? shuffle(KEYS.filter(hasAudio))[0] : randKey(), opts = shuffle([k, ...pickOthers(k,3)]);
+      show(`<h2>⭐ 任務 3：聽音找動物</h2><div class="sub">${esc(t.name)}　聽族語發音，選出正確的動物！答對前進 2 格</div>
+        <div class="btns">${playBtn(k,"pl","🔊 播放發音")}<button class="b sec" id="tc">👩‍🏫 老師唸（顯示單字）</button></div><div class="msg" id="tw"></div>
         <div class="opts">${opts.map(o=>`<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("")}</div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if ($("#pl")){ $("#pl").onclick = ()=>play(k); play(k); }
@@ -984,39 +677,31 @@ function groupMission(t, m){
       document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
         const right = el.dataset.k === k;
         document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
-        if(!right) el.classList.add("bad");
-        $("#msg").className = "msg " + (right?"ok":"bad");
-        $("#msg").innerHTML = right ? `答對了！⭐+2，前進 2 格` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
-        $("#nx").innerHTML = `<button class="green" id="ok">繼續</button>`;
-        $("#ok").onclick = ()=>done(right, 2);
+        if(!right) el.classList.add("bad"); sfx(right?"ok":"bad");
+        $("#msg").className = "msg " + (right?"ok":"bad"); $("#msg").innerHTML = right ? `答對了！⭐+2，前進 2 格` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
+        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>done(right, 2);
       });
     }
   });
 }
-
-/* ---------- 寶藏屋 ---------- */
+function openChest(){ if (!chestLid) return; const t0 = performance.now(); const s = () => { const k = Math.min(1,(performance.now()-t0)/800); chestLid.rotation.x = -k*1.9; if (k<1) requestAnimationFrame(s); }; s(); }
 function finish(t){
   if (t.done) return Promise.resolve();
-  t.done = true; t.stars += 3; renderPanel();
+  t.done = true; t.stars += 3; renderPanel(); openChest(); sfx("star");
   return new Promise(resolve=>{
     if (mode === "solo"){
-      const secs = Math.round((Date.now()-tally.t0)/1000);
-      log("logGame", {stars:t.stars, total:tally.total, right:tally.right, secs});
+      const secs = Math.round((Date.now()-tally.t0)/1000); log("logGame", {stars:t.stars, total:tally.total, right:tally.right, secs});
       const rate = tally.total ? Math.round(tally.right/tally.total*100) : 0;
       show(`<h2>🏆 ${esc(me.name)} 抵達寶藏屋！</h2><div style="font-size:calc(var(--u)*5)">💰✨</div>
-        <div class="rank">總共得到 ⭐ <b>${t.stars}</b> 顆星星</div>
-        <div class="rank">答題 ${tally.total} 題，答對 ${tally.right} 題（${rate}%）</div>
+        <div class="rank">總共得到 ⭐ <b>${t.stars}</b> 顆星星</div><div class="rank">答題 ${tally.total} 題，答對 ${tally.right} 題（${rate}%）</div>
         <div class="rank" style="font-size:.9em">花了 ${Math.floor(secs/60)} 分 ${secs%60} 秒</div>
-        <div class="btns"><button class="green" id="ag">再玩一次</button><button class="sec" id="sw">換人登入</button></div>`);
-      $("#ag").onclick = ()=>{ resolve(); startSolo(); };
-      $("#sw").onclick = ()=>{ resolve(); home(); };
-      return;
+        <div class="btns"><button class="b green" id="ag">再玩一次</button><button class="b sec" id="sw">換人登入</button></div>`);
+      $("#ag").onclick = ()=>{ resolve(); startSolo(); }; $("#sw").onclick = ()=>{ resolve(); home(); }; return;
     }
-    const all = teams.every(x=>x.done);
-    const ranked = teams.slice().sort((a,b)=>b.stars-a.stars);
+    const all = teams.every(x=>x.done), ranked = teams.slice().sort((a,b)=>b.stars-a.stars);
     show(`<h2>🏆 ${esc(t.name)} 抵達寶藏屋！</h2><div class="sub">抵達獎勵 ⭐+3</div><div style="font-size:calc(var(--u)*5)">💰✨</div>
       ${ranked.map((x,i)=>`<div class="rank">${["🥇","🥈","🥉","🎖️"][i]} <b style="color:${x.color}">${esc(x.name)}</b>　⭐${x.stars}${x.done?'　（已抵達）':''}</div>`).join("")}
-      <div class="btns">${all?'<button class="green" id="ag">再玩一次</button>':'<button class="green" id="ok">其他隊伍繼續</button><button class="sec" id="end">結束遊戲</button>'}</div>`);
+      <div class="btns">${all?'<button class="b green" id="ag">再玩一次</button>':'<button class="b green" id="ok">其他隊伍繼續</button><button class="b sec" id="end">結束遊戲</button>'}</div>`);
     if ($("#ok")) $("#ok").onclick = ()=>{ hide(); resolve(); };
     if ($("#end")) $("#end").onclick = ()=>{ teams.forEach(x=>x.done=true); resolve(); home(); };
     if ($("#ag")) $("#ag").onclick = ()=>{ resolve(); groupSetup(); };
@@ -1026,25 +711,20 @@ function nextTurn(){
   busy = false;
   if (!teams.length || teams.every(x=>x.done)) { $("#rollBtn").disabled = true; renderPanel(); return; }
   if (mode === "group") do { cur = (cur+1) % teams.length; } while (teams[cur].done);
-  renderPanel(); $("#rollBtn").disabled = false;
+  renderPanel(); follow(P[teams[cur].pos].p); $("#rollBtn").disabled = false;
 }
-
-/* ---------- 單字卡（聽老師唸＋自己錄來比較） ---------- */
 let myRec = null, myUrl = {};
 function wordCard(k){
   const i = KEYS.indexOf(k);
-  show(`<h2>📖 單字卡　${i+1} / ${KEYS.length}</h2><div>${svgOf(k,"big")}</div>
-    <div class="wordbig word">${k}</div><div class="zhbig">${A[k].zh}</div>
-    <div class="rec">${hasAudio(k)?'<button class="sec" id="pl">🔊 聽老師唸</button>':'<span>（老師還沒錄這個字）</span>'}
-      <button class="sec" id="me">🎤 我來唸唸看</button><button class="sec" id="mp" style="display:${myUrl[k]?'':'none'}">▶ 聽我唸的</button><span id="ri"></span></div>
-    <div class="btns"><button class="sec" id="pv">◀ 上一個</button><button class="green" id="cl">關閉</button><button class="sec" id="nxw">下一個 ▶</button></div>`);
+  show(`<h2>📖 單字卡　${i+1} / ${KEYS.length}</h2><div>${svgOf(k,"big")}</div><div class="wordbig word">${k}</div><div class="zhbig">${A[k].zh}</div>
+    <div class="rec">${hasAudio(k)?'<button class="b sec" id="pl">🔊 聽老師唸</button>':'<span>（老師還沒錄這個字）</span>'}
+      <button class="b sec" id="me">🎤 我來唸唸看</button><button class="b sec" id="mp" style="display:${myUrl[k]?'':'none'}">▶ 聽我唸的</button><span id="ri"></span></div>
+    <div class="btns"><button class="b sec" id="pv">◀ 上一個</button><button class="b green" id="cl">關閉</button><button class="b sec" id="nxw">下一個 ▶</button></div>`);
   if ($("#pl")) $("#pl").onclick = ()=>play(k);
-  $("#me").onclick = async ()=>{
-    try {
+  $("#me").onclick = async ()=>{ try {
       if (myRec && myRec.recording){ const b = await myRec.stop(); myUrl[k] = URL.createObjectURL(b); $("#me").textContent="🎤 再唸一次"; $("#mp").style.display=""; $("#ri").textContent="✅ 錄好了，聽聽看和老師一不一樣"; playUrl(myUrl[k]); return; }
       myRec = makeRecorder(); await myRec.start(); $("#me").textContent = "⏹️ 唸完按這裡"; $("#ri").textContent = "🔴 錄音中…";
-    } catch(e){ $("#ri").textContent = "⚠️ 無法使用麥克風"; }
-  };
+    } catch(e){ $("#ri").textContent = "⚠️ 無法使用麥克風"; } };
   $("#mp").onclick = ()=>playUrl(myUrl[k]);
   $("#pv").onclick = ()=>wordCard(KEYS[(i+KEYS.length-1)%KEYS.length]);
   $("#nxw").onclick = ()=>wordCard(KEYS[(i+1)%KEYS.length]);
@@ -1052,13 +732,24 @@ function wordCard(k){
 }
 
 $("#rollBtn").onclick = roll;
+$("#btnHome").onclick = ()=>{ if(!busy) home(); };
+$("#btnView").onclick = homeView;
 $("#btnWords").onclick = ()=>{ if(!busy) wordCard(KEYS[0]); };
-$("#btnNew").onclick = ()=>{ if(!busy) home(); };
+$("#btnSfx").onclick = ()=>{ sfxOn = !sfxOn; $("#btnSfx").textContent = "音效：" + (sfxOn?"開":"關"); };
 $("#btnFull").onclick = ()=>{ try{ const d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen).call(d); }catch(e){} };
 document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("#mask").classList.contains("show")){ e.preventDefault(); roll(); } });
-window.__dbg = { get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, drawTokens };
-setDice(1); drawHits(); renderPanel(); $("#rollBtn").disabled = true; home();
-loadAudio().then(netInfo);
+window.__dbg = { get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, get P(){ return P; }, view, goal };
+
+/* 啟動：等字型載入再畫字牌 */
+(async () => {
+  try { await Promise.race([Promise.all([document.fonts.load('700 40px "Comic Relief"'), document.fonts.load('900 40px "Noto Sans TC"')]), sleep(1500)]); } catch(e){}
+  let saved = null; try { saved = localStorage.getItem("truku_theme"); } catch(e){}
+  setTheme(THEMES.find(t=>t.id===saved) || THEMES[0]);
+  resize(); homeView(); Object.assign(view, {az:goal.az, el:goal.el, dist:goal.dist}); view.target.copy(goal.target);
+  setDice(1); renderPanel(); $("#rollBtn").disabled = true; loop(); home();
+  document.getElementById("loading").remove();
+  loadAudio().then(netInfo);
+})();
 }
 </script>
 </body>
