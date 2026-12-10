@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太魯閣族語學習島｜老師後台</title>
+<link rel="stylesheet" href="font.css">
+<style>
+/* VOICE 溫和、實用的教師工具　IDEA 部落教室的點名簿＋錄音板　PICTURE 10 張單字錄音卡
+   COLOUR 山林綠為主、木頭棕輔助、紅色只標示錄音中　TYPE Noto Sans TC＋Comic Relief（族語）　LAYOUT 上方分頁，卡片格線，表格可捲動 */
+:root{color-scheme:light;--bg:#f4efe0;--ink:#3e2a16;--card:#fffdf6;--line:#d9c7a3;--green:#4f7a3a;--brown:#6b4423;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.word{font-family:"Comic Relief","Comic Sans MS",sans-serif;font-weight:700}
+header{background:var(--green);color:#fff;padding:16px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;flex:1}
+header a{color:#fff}
+nav{display:flex;gap:8px;padding:14px max(4vw,16px) 0;flex-wrap:wrap}
+nav button{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:10px 18px;cursor:pointer;min-height:44px}
+nav button.on{background:#fff;border-color:var(--brown);border-bottom-color:#fff}
+main{padding:20px max(4vw,16px) 40px;background:#fff;border-top:2px solid var(--brown);min-height:70vh}
+button.b{font:inherit;font-weight:700;border:2px solid var(--brown);border-radius:10px;background:#ffd25e;padding:8px 14px;cursor:pointer;min-height:44px}
+button.b.sec{background:var(--card)}button.b.rec{background:#f7c7c0}button.b.rec.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
+button.b:disabled{opacity:.45}
+@keyframes pulse{50%{opacity:.6}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.wc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.wc.has{border-color:var(--green)}
+.wc svg{width:110px;height:90px}
+.wc .w{font-size:28px}.wc .z{color:#7a5a3a;font-weight:700}
+.wc .st{font-size:14px;margin:6px 0;min-height:22px}
+.wc .acts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.login{max-width:420px;margin:60px auto;background:var(--card);border:2px solid var(--brown);border-radius:18px;padding:28px;text-align:center}
+.login input{font:inherit;font-size:18px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;width:100%;margin:12px 0}
+.err{color:var(--red);font-weight:700;min-height:24px}
+.tip{background:#eef5e6;border-left:5px solid var(--green);padding:10px 14px;border-radius:8px;margin:0 0 18px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#f4ecd8}
+td.n{text-align:right}
+.bar{height:14px;background:#eee3c8;border-radius:7px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar.lo i{background:#d9822b}
+h2{font-size:20px;margin:26px 0 10px}
+.sample{font-size:13px;color:#b5741e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🌿 太魯閣族語學習島｜老師後台</h1><span id="mode"></span><a href="index.html">回到遊戲 ▸</a></header>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+let pw = "";
+try { pw = sessionStorage.getItem("truku_pw") || ""; } catch(e) {}
+$("#mode").textContent = ONLINE ? "已連上雲端資料庫" : "本機示範模式";
+
+function loginView(msg=""){
+  $("#app").innerHTML = `<div class="login"><h2>老師登入</h2><input type="password" id="pw" placeholder="老師密碼" autocomplete="current-password"><div class="err" id="er">${esc(msg)}</div><button class="b" id="go">登入</button>
+  ${ONLINE?"":'<p class="sample">本機示範模式的密碼是 truku1234</p>'}</div>`;
+  const go = async ()=>{ $("#er").textContent = "登入中…"; try{ await api("teacherLogin",{pw:$("#pw").value}); pw=$("#pw").value; try{sessionStorage.setItem("truku_pw",pw);}catch(e){} main("rec"); }catch(e){ $("#er").textContent = e.message; } };
+  $("#go").onclick = go; $("#pw").onkeydown = e=>{ if(e.key==="Enter") go(); };
+}
+
+function main(tab){
+  $("#app").innerHTML = `<nav><button data-t="rec">🎙️ 錄製發音</button><button data-t="stats">📊 學習紀錄</button><button data-t="help">📋 名單與設定</button></nav><main id="m"></main>`;
+  document.querySelectorAll("nav button").forEach(b=>{ b.classList.toggle("on", b.dataset.t===tab); b.onclick=()=>main(b.dataset.t); });
+  ({rec:recView, stats:statsView, help:helpView})[tab]();
+}
+
+/* ---------- 錄音 ---------- */
+let rec = null, recKey = null;
+async function recView(){
+  $("#m").innerHTML = `<p class="tip">按「🎙️ 錄音」→ 清楚唸出單字 → 按「⏹️ 停止」→ 試聽 → 滿意就按「☁️ 儲存」。頭尾的空白會自動剪掉，存好後學生的平板會播放這個發音。</p><div class="grid" id="g">載入中…</div>`;
+  await loadAudio();
+  $("#g").innerHTML = KEYS.map(k=>`<div class="wc ${hasAudio(k)?'has':''}" id="c_${k}">${svgOf(k)}<div class="w word">${k}</div><div class="z">${A[k].zh}</div>
+    <div class="st" id="s_${k}">${hasAudio(k)?'✅ 已有發音':'尚未錄音'}</div>
+    <div class="acts"><button class="b rec" data-a="rec" data-k="${k}">🎙️ 錄音</button><button class="b sec" data-a="play" data-k="${k}" ${hasAudio(k)?'':'disabled'}>🔊 試聽</button>
+    <button class="b" data-a="save" data-k="${k}" style="display:none">☁️ 儲存</button><button class="b sec" data-a="del" data-k="${k}" ${hasAudio(k)?'':'style="display:none"'}>🗑️</button></div></div>`).join("");
+  const pending = {};
+  $("#g").onclick = async e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    const k = b.dataset.k, a = b.dataset.a, st = $("#s_"+k), card = $("#c_"+k);
+    const btn = n => card.querySelector(`[data-a="${n}"]`);
+    if (a==="rec"){
+      if (rec && rec.recording){
+        if (recKey!==k) return;
+        const blob = await rec.stop(); b.classList.remove("on"); b.textContent="🎙️ 重錄"; st.textContent = "處理中…";
+        try { const w = await blobToWavB64(blob); pending[k] = w.b64; st.textContent = `🎧 試聽看看（${w.secs.toFixed(1)} 秒），滿意就儲存`; btn("save").style.display=""; btn("play").disabled=false; playUrl("data:audio/wav;base64,"+w.b64); }
+        catch(err){ st.textContent = "⚠️ 錄音轉檔失敗，請再錄一次"; }
+        rec = null; recKey = null; return;
+      }
+      if (rec) return;
+      try { rec = makeRecorder(); await rec.start(); recKey = k; b.classList.add("on"); b.textContent="⏹️ 停止"; st.textContent="🔴 錄音中…請唸出單字"; }
+      catch(err){ rec = null; st.textContent = "⚠️ 無法使用麥克風，請允許麥克風權限"; }
+    }
+    if (a==="play"){ if (pending[k]) playUrl("data:audio/wav;base64,"+pending[k]); else play(k); }
+    if (a==="save"){
+      b.disabled = true; st.textContent = "上傳中…";
+      try { await api("saveAudio",{pw, key:k, b64:pending[k]}); AUDIO[k] = pending[k]; delete pending[k]; b.style.display="none"; b.disabled=false; btn("del").style.display=""; card.classList.add("has"); st.textContent="✅ 已儲存到資料庫"; }
+      catch(err){ b.disabled=false; st.textContent = "⚠️ " + err.message; if (/密碼/.test(err.message)) loginView(err.message); }
+    }
+    if (a==="del"){
+      if (b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="確定刪除？"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="🗑️"; },3000); return; }
+      try { await api("deleteAudio",{pw, key:k}); delete AUDIO[k]; card.classList.remove("has"); b.style.display="none"; btn("play").disabled=true; st.textContent="已刪除，尚未錄音"; }
+      catch(err){ st.textContent = "⚠️ " + err.message; }
+    }
+  };
+}
+
+/* ---------- 學習紀錄 ---------- */
+async function statsView(){
+  $("#m").innerHTML = "載入中…";
+  let r; try { r = await api("stats",{pw}); } catch(e){ $("#m").textContent = "⚠️ " + e.message; return; }
+  const pct = (a,b)=> b ? Math.round(a/b*100) : 0;
+  $("#m").innerHTML = `<p class="tip">00 號（老師測試帳號）不列入統計。原始紀錄都在 Google 試算表的「作答紀錄」「闖關紀錄」分頁。</p>
+  <h2>每位學生</h2><div class="scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>闖關次數</th><th>最高星星</th><th>答題數</th><th>正確率</th><th>最常錯的單字</th><th>最近一次</th></tr></thead><tbody>
+  ${r.students.map(s=>`<tr><td>${esc(s.seat)}</td><td>${esc(s.name)}</td><td class="n">${s.games}</td><td class="n">⭐${s.best}</td><td class="n">${s.total}</td>
+    <td><div class="bar ${pct(s.right,s.total)<70?'lo':''}"><i style="width:${pct(s.right,s.total)}%"></i></div> ${s.total?pct(s.right,s.total)+'%':'—'}</td>
+    <td class="word">${s.wrong.map(w=>esc(w[0].split(",")[0])+" ×"+w[1]).join("、")||"—"}</td><td>${esc(s.last||"—")}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h2>每個單字</h2><div class="scroll"><table><thead><tr><th>族語</th><th>中文</th><th>發音</th><th>作答次數</th><th>答對率</th></tr></thead><tbody>
+  ${r.words.map(w=>`<tr><td class="word">${w.key}</td><td>${w.zh}</td><td>${r.hasAudio[w.key]?'✅':'—'}</td><td class="n">${w.total}</td>
+    <td><div class="bar ${pct(w.right,w.total)<70?'lo':''}"><i style="width:${pct(w.right,w.total)}%"></i></div> ${w.total?pct(w.right,w.total)+'%':'—'}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div style="margin-top:16px"><button class="b sec" id="rf">🔄 重新整理</button></div>`;
+  $("#rf").onclick = statsView;
+}
+
+/* ---------- 名單與設定 ---------- */
+function helpView(){
+  $("#m").innerHTML = `<h2>學生名單</h2>
+  <p>名單在 Google 試算表的「學生名單」分頁：A 欄座號、B 欄姓名、C 欄 4 位數 PIN。直接在試算表修改，學生下次打開就會看到。畫面上只顯示中間字換成 O 的名字（例如 王O明）。</p>
+  <p>預設 PIN 是座號重複 4 次（1 號 1111、2 號 2222…），00 號是老師測試帳號（PIN 0000），不列入統計。</p>
+  <h2>老師密碼</h2><p>在 Apps Script 的「專案設定 → 指令碼屬性」修改 <b>TEACHER_PW</b>，預設是 truku1234，請記得改掉。</p>
+  <h2>連線狀態</h2><p>${ONLINE?"✅ 已設定雲端資料庫網址":"⚠️ 還沒設定：請在 config.js 填入 Apps Script 部署網址，目前資料只存在這台裝置"}</p>`;
+}
+
+if (pw) api("teacherLogin",{pw}).then(()=>main("rec")).catch(()=>loginView()); else loginView();
+}
+</script>
+</body>
+</html>
