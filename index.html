@@ -94,6 +94,23 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
 .rank{font-size:calc(var(--u)*1.5);margin:4px 0}
 .sample{font-size:calc(var(--u)*.85);color:#b5741e}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#7fd3f0;font-size:20px;font-weight:900;color:#fff;z-index:20;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+
+#card.wide{width:min(98vw,1100px)}
+.mgrid{display:grid;gap:10px;margin:10px auto}
+.mc{position:relative;aspect-ratio:4/5;cursor:pointer}
+.mc .f,.mc .bk{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mc .bk{background:#b8282c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4 L34 20 L20 36 L6 20Z' fill='%23fbf5e8'/%3E%3Cpath d='M20 13 L27 20 L20 27 L13 20Z' fill='%231d1d1d'/%3E%3C/svg%3E") center/40px;border:4px solid #fbf5e8}
+.mc .f{background:#fff;border:3px solid #e2d3b2;visibility:hidden}
+.mc.up .f,.mc.done .f{visibility:visible}.mc.up .bk,.mc.done .bk{visibility:hidden}
+.mc.flip{animation:flip .3s}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.mc .f svg{width:82%;height:62%}
+.mc .f .w{font-size:clamp(15px,2.2vw,28px)}
+.mc .f small{color:#8a5a2b;font-weight:800;font-size:clamp(11px,1.2vw,15px)}
+.mc.done .f{background:#e6f6d8;border-color:#4f8a35}
+.mc.done{animation:pop .4s}
+.mstat{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:calc(var(--u)*1.1)}
+.mstat .on{background:#fff1b8;border-radius:10px;padding:0 8px;outline:2px solid #e0a83a}
 @media (max-width:700px){#hud{top:auto;bottom:50px;right:10px;min-width:0;width:calc(100vw - 20px)}#bar{top:auto;bottom:calc(50px + 140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -106,6 +123,7 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
   <button class="pill red" id="btnHome">🏠 首頁</button>
   <button class="pill gold" id="btnView">🏝️ 看全島</button>
   <button class="pill green" id="btnWords">📖 單字卡</button>
+  <button class="pill brown" id="btnMem">🃏 翻牌配對</button>
   <button class="pill" id="btnSfx">音效：開</button>
   <button class="pill" id="btnFull">⛶ 全螢幕</button>
 </div>
@@ -478,7 +496,7 @@ const LAST = () => P.length - 1;
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pickOthers = (k, n) => shuffle(KEYS.filter(x=>x!==k)).slice(0,n);
 const randKey = () => KEYS[Math.random()*KEYS.length|0];
-function show(html){ $("#card").innerHTML = html; $("#mask").classList.add("show"); $("#card").scrollTop = 0; }
+function show(html){ $("#card").classList.remove("wide"); $("#card").innerHTML = html; $("#mask").classList.add("show"); $("#card").scrollTop = 0; }
 function hide(){ $("#mask").classList.remove("show"); }
 const playBtn = (k, id="pl", label="🔊 聽發音") => hasAudio(k) ? `<button class="b sec" id="${id}">${label}</button>` : "";
 function setTheme(t){ theme = t; KEYS = t.words.slice(); buildPath(t); $("#themeName").textContent = `${t.name}・三棧國小`; try{ localStorage.setItem("truku_theme", t.id); }catch(e){} }
@@ -506,11 +524,11 @@ function home(){
       <div class="mode" id="mSolo"><div class="ic">🧒</div><h3>個人闖關</h3><p>用自己的名字登入，一個人在平板上玩，成績會記錄下來</p></div>
       <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，老師當裁判</p></div>
     </div>
-    <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
+    <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hm">🃏 翻牌配對</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
     ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}`);
   document.querySelectorAll(".theme[data-t]").forEach(el => el.onclick = () => { setTheme(THEMES.find(t=>t.id===el.dataset.t)); home(); });
   document.querySelectorAll(".levels button").forEach(b => b.onclick = () => { level = b.dataset.l; try{ localStorage.setItem("truku_level", level); }catch(e){} home(); });
-  $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide;
+  $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide; $("#hm").onclick = memorySetup;
 }
 async function loginNames(){
   show(`<h2>🧒 你是誰？</h2><div class="sub">點自己的名字</div><div class="names" id="nm">載入名單中…</div><div class="btns"><button class="b sec" id="bk">◀ 回首頁</button></div>`);
@@ -737,6 +755,92 @@ function nextTurn(){
   if (mode === "group") do { cur = (cur+1) % teams.length; } while (teams[cur].done);
   renderPanel(); follow(P[teams[cur].pos].p); $("#rollBtn").disabled = false;
 }
+
+/* =====================================================================
+   七、翻牌配對：族語單字牌 ↔ 動物圖牌
+   ===================================================================== */
+let memBack = null;   // 玩完回到哪裡（闖關中就回闖關）
+function memorySetup(){
+  memBack = $("#mask").classList.contains("show") && !teams.length ? "home" : (teams.length ? "game" : "home");
+  let pairs = 8, players = 1, names = ["第一組","第二組"];
+  let best = {}; try { best = JSON.parse(localStorage.getItem("truku_mem_best") || "{}"); } catch(e){}
+  const render = () => {
+    show(`<h2>🃏 翻牌配對</h2><div class="sub">翻開兩張牌，族語單字和動物圖配成一對就得分！</div>
+      <div class="levels"><span>幾對：</span>${[6,8,10].map(n=>`<button class="b ${n===pairs?"green":"sec"}" data-p="${n}">${n} 對</button>`).join("")}</div>
+      <div class="levels"><span>誰來玩：</span><button class="b ${players===1?"green":"sec"}" data-n="1">🧒 一個人</button><button class="b ${players===2?"green":"sec"}" data-n="2">👥 兩組比賽</button>
+        <small>${players===1?(best[pairs]?`最佳紀錄：${best[pairs].moves} 步・${best[pairs].secs} 秒`:"挑戰用最少的步數配完"):"兩組輪流翻，配對成功可以再翻一次"}</small></div>
+      ${players===2?`<div class="setupTeams">${[0,1].map(i=>`<div class="row"><span class="dot" style="background:${COLORS[i]};width:1.6em;height:1.6em"></span><input class="tn" id="mn${i}" value="${esc(names[i])}"></div>`).join("")}</div>`:""}
+      <div class="btns"><button class="b sec" id="bk">◀ 返回</button><button class="b green" id="go">開始翻牌！</button></div>`);
+    const keep = () => { [0,1].forEach(i => { const el = $("#mn"+i); if (el) names[i] = el.value || names[i]; }); };
+    document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { keep(); pairs = +b.dataset.p; render(); });
+    document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { keep(); players = +b.dataset.n; render(); });
+    $("#bk").onclick = memoryExit;
+    $("#go").onclick = () => { keep(); memoryPlay(pairs, players, names.slice(0, players)); };
+  };
+  render();
+}
+function memoryExit(){ $("#card").classList.remove("wide"); if (memBack === "game") hide(); else home(); }
+function memoryPlay(pairs, players, names){
+  const keys = shuffle(KEYS).slice(0, Math.min(pairs, KEYS.length));
+  const deck = shuffle(keys.flatMap(k => [{k, kind:"w"}, {k, kind:"p"}]));
+  // 依螢幕大小找出讓牌最大的排法（全部牌都要在一個畫面內）
+  const W = Math.min(innerWidth*.96, 1100) - 40, H = innerHeight*.94 - 210, GAP = 10;
+  let cols = 4, cw = 0;
+  for (let c = 3; c <= 10; c++){ const r = Math.ceil(deck.length/c); const w = Math.min((W-(c-1)*GAP)/c, ((H-(r-1)*GAP)/r)*.8); if (w > cw){ cw = w; cols = c; } }
+  cw = Math.max(64, Math.floor(cw));
+  const score = names.map(() => 0); let turn = 0, open = [], lock = false, moves = 0, found = 0; const t0 = Date.now();
+  $("#card").classList.add("wide");
+  show(`<h2>🃏 翻牌配對</h2><div class="mstat" id="ms"></div>
+    <div class="mgrid" id="mg" style="grid-template-columns:repeat(${cols},${cw}px);justify-content:center">${deck.map((c,i)=>`<div class="mc" data-i="${i}"><div class="bk"></div><div class="f">${c.kind==="w"?`<span class="w word">${c.k}</span><small>族語</small>`:`${svgOf(c.k)}<small>${A[c.k].zh}</small>`}</div></div>`).join("")}</div>
+    <div class="msg" id="msg"></div><div class="btns" id="nx"><button class="b sec" id="qt">✖ 結束</button></div>`);
+  $("#card").classList.add("wide");
+  const stat = () => { $("#ms").innerHTML = players === 1 ? `<span>🔄 ${moves} 步</span><span>✅ ${found} / ${keys.length} 對</span>`
+    : names.map((n,i) => `<span class="${i===turn?"on":""}" style="color:${COLORS[i]}">${esc(n)}：${score[i]} 對</span>`).join("") + `<span>還剩 ${keys.length-found} 對</span>`; };
+  stat(); $("#qt").onclick = memoryExit;
+  const flip = (el, up) => { el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); setTimeout(() => el.classList.toggle("up", up), 150); };
+  const cards = [...document.querySelectorAll(".mc")];
+  cards.forEach(el => el.onclick = () => {
+    if (lock || open.includes(el) || el.classList.contains("up") || el.classList.contains("done")) return;
+    const c = deck[+el.dataset.i]; flip(el, true); sfx("hop"); open.push(el);
+    if (c.kind === "w") play(c.k);
+    if (open.length < 2) return;
+    moves++; const [a, b] = open.map(e => deck[+e.dataset.i]);
+    if (a.k === b.k && a.kind !== b.kind){
+      open.forEach(e => { e.classList.remove("up"); e.classList.add("done"); }); open = []; found++; stat(); if (players === 2) score[turn]++;
+      sfx("ok"); setTimeout(() => play(a.k), 300);
+      $("#msg").className = "msg ok"; $("#msg").innerHTML = `配對成功！<span class="word">${a.k}</span> = ${A[a.k].zh}${players===2?"　再翻一次！":""}`;
+      stat(); if (found === keys.length) setTimeout(done, 900);
+    } else {
+      lock = true; sfx("bad"); stat(); $("#msg").className = "msg"; $("#msg").textContent = players === 2 ? "沒有配到，換下一組" : "沒有配到，記住牌的位置喔";
+      setTimeout(() => { open.forEach(e => flip(e, false)); open = []; lock = false; if (players === 2){ turn = 1 - turn; stat(); } }, 1100);
+    }
+  });
+  function done(){
+    const secs = Math.round((Date.now()-t0)/1000);
+    let head;
+    if (players === 1){
+      const stars = moves <= keys.length*1.4 ? 3 : moves <= keys.length*2 ? 2 : 1;
+      let best = {}; try { best = JSON.parse(localStorage.getItem("truku_mem_best") || "{}"); } catch(e){}
+      const isBest = !best[keys.length] || moves < best[keys.length].moves || (moves === best[keys.length].moves && secs < best[keys.length].secs);
+      if (isBest){ best[keys.length] = {moves, secs}; try { localStorage.setItem("truku_mem_best", JSON.stringify(best)); } catch(e){} }
+      head = `<div style="font-size:calc(var(--u)*3.6)">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+        <div class="rank">用了 ${moves} 步、${Math.floor(secs/60)} 分 ${secs%60} 秒配完 ${keys.length} 對</div>${isBest?'<div class="rank" style="color:#2f7a4f">🎉 新紀錄！</div>':""}`;
+      if (me) log("logAnswer", {word:"翻牌配對"+keys.length+"對", qtype:`翻牌配對（${moves}步）`, correct: stars === 3});
+    } else {
+      const win = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1;
+      head = `<div style="font-size:calc(var(--u)*3.6)">🏆</div><div class="rank">${win<0?"平手！兩組都很厲害":`<b style="color:${COLORS[win]}">${esc(names[win])}</b> 獲勝！`}</div>
+        ${names.map((n,i)=>`<div class="rank" style="color:${COLORS[i]}">${esc(n)}：${score[i]} 對</div>`).join("")}`;
+    }
+    $("#card").classList.remove("wide");
+    show(`<h2>🃏 全部配對完成！</h2>${head}
+      <div class="sub" style="margin-top:10px">剛剛配到的單字：</div>
+      <div class="hintrow rev">${keys.map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+      <div class="btns"><button class="b green" id="ag">再玩一次</button><button class="b sec" id="st">換設定</button><button class="b sec" id="qt">結束</button></div>`);
+    document.querySelectorAll(".hintrow .h").forEach(el => el.onclick = () => play(el.dataset.k));
+    $("#ag").onclick = () => memoryPlay(pairs, players, names); $("#st").onclick = memorySetup; $("#qt").onclick = memoryExit;
+  }
+}
+
 let myRec = null, myUrl = {};
 function wordCard(k){
   const i = KEYS.indexOf(k);
@@ -759,10 +863,11 @@ $("#rollBtn").onclick = roll;
 $("#btnHome").onclick = ()=>{ if(!busy) home(); };
 $("#btnView").onclick = homeView;
 $("#btnWords").onclick = ()=>{ if(!busy) wordCard(KEYS[0]); };
+$("#btnMem").onclick = ()=>{ if(!busy) memorySetup(); };
 $("#btnSfx").onclick = ()=>{ sfxOn = !sfxOn; $("#btnSfx").textContent = "音效：" + (sfxOn?"開":"關"); };
 $("#btnFull").onclick = ()=>{ try{ const d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen).call(d); }catch(e){} };
 document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("#mask").classList.contains("show")){ e.preventDefault(); roll(); } });
-window.__dbg = { get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, quiz, get P(){ return P; }, view, goal };
+window.__dbg = { memorySetup, memoryPlay, get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, quiz, get P(){ return P; }, view, goal };
 
 /* 啟動：等字型載入再畫字牌 */
 (async () => {
