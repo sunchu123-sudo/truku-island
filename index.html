@@ -72,6 +72,7 @@ button.b:disabled{opacity:.45;cursor:not-allowed}
 .theme.sel{border-color:var(--red);background:#fff5e6}
 .theme .ic{font-size:calc(var(--u)*2.6)}.theme b{display:block;font-size:calc(var(--u)*1.3)}.theme small{color:#7a5a3a}
 .theme.soon{opacity:.55;cursor:default;border-style:dashed}
+.levels{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0;font-weight:800}.levels small{width:100%;color:#7a5a3a;font-weight:500}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .mode{background:#fff;border:3px solid #e2d3b2;border-radius:18px;padding:14px;cursor:pointer}
 .mode:active{transform:scale(.98)}
@@ -472,6 +473,7 @@ function sfx(kind){
 const COLORS = ["#e8463c","#3c7cb8","#f0a830","#8a4fb8"];
 const $ = s => document.querySelector(s);
 let teams = [], cur = 0, busy = false, mode = "group", me = null, tally = null, theme = THEMES[0];
+let level = "easy"; try { level = localStorage.getItem("truku_level") || "easy"; } catch(e){}
 const LAST = () => P.length - 1;
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pickOthers = (k, n) => shuffle(KEYS.filter(x=>x!==k)).slice(0,n);
@@ -498,6 +500,8 @@ function home(){
   show(`<h2>🏝️ 太魯閣族語學習島</h2><div class="sub">選一條路線，從部落小教室出發，走到寶藏屋！</div>
     <div class="themes">${THEMES.map(t=>`<div class="theme ${t.id===theme.id?'sel':''}" data-t="${t.id}"><div class="ic">${t.icon}</div><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></div>`).join("")}
       ${soon.map(n=>`<div class="theme soon"><div class="ic">${n.split(" ")[0]}</div><b>${n.split(" ")[1]}</b><small>之後加入</small></div>`).join("")}</div>
+    <div class="levels"><span>難度：</span><button class="b ${level==="easy"?"green":"sec"}" data-l="easy">🌱 新手</button><button class="b ${level==="normal"?"green":"sec"}" data-l="normal">🌳 挑戰</button>
+      <small>${level==="easy"?"答錯可以再選、不退格，每題都有提示":"答錯退 2 格，用提示就拿不到星星"}</small></div>
     <div class="modes">
       <div class="mode" id="mSolo"><div class="ic">🧒</div><h3>個人闖關</h3><p>用自己的名字登入，一個人在平板上玩，成績會記錄下來</p></div>
       <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，老師當裁判</p></div>
@@ -505,6 +509,7 @@ function home(){
     <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
     ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}`);
   document.querySelectorAll(".theme[data-t]").forEach(el => el.onclick = () => { setTheme(THEMES.find(t=>t.id===el.dataset.t)); home(); });
+  document.querySelectorAll(".levels button").forEach(b => b.onclick = () => { level = b.dataset.l; try{ localStorage.setItem("truku_level", level); }catch(e){} home(); });
   $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide;
 }
 async function loginNames(){
@@ -538,7 +543,7 @@ function groupSetup(){
     show(`<h2>👨‍👩‍👧‍👦 全班分組</h2><div class="sub">先到寶藏屋、星星最多的隊伍獲勝！</div>
     <div class="cnt">幾組一起玩？ ${[1,2,3,4].map(k=>`<button class="b sec ${k===n?'sel':''}" data-n="${k}">${k} 組</button>`).join(" ")}</div>
     <div class="setupTeams">${[...Array(n)].map((_,i)=>`<div class="row"><span class="dot" style="background:${COLORS[i]};width:1.6em;height:1.6em"></span><input class="tn" id="tn${i}" value="${esc(names[i])}"></div>`).join("")}</div>
-    <div class="sub" style="font-size:.85em">動物格答題：答對⭐+1、答錯退 2 格｜任務格完成⭐+2｜抵達寶藏屋⭐+3</div>
+    <div class="sub" style="font-size:.85em">${level==="easy"?"🌱 新手：答錯可以再選、不退格":"🌳 挑戰：答錯退 2 格"}｜一次答對⭐+1｜任務格⭐+2｜抵達寶藏屋⭐+3</div>
     <div class="btns"><button class="b sec" id="bk">◀ 回首頁</button><button class="b green" id="go">出發！</button></div>`);
     document.querySelectorAll(".cnt button").forEach(b=>b.onclick=()=>{ for(let i=0;i<n;i++){const el=$("#tn"+i); if(el) names[i]=el.value;} n=+b.dataset.n; render(); });
     $("#bk").onclick = home;
@@ -568,25 +573,48 @@ function land(t){ const p = P[t.pos];
   if (p.t === "m") return mode==="solo" ? soloMission(t, p.m) : groupMission(t, p.m);
   if (p.t === "end") return finish(t);
   return Promise.resolve(); }
+/* 選擇題共用：提示（刪掉兩個錯的＋播發音）、新手模式答錯可以再選 */
+function choiceRound({k, onDone}){
+  let tries = 0, hinted = false, finished = false;
+  const opts = () => [...document.querySelectorAll(".opt")];
+  const hintBtn = $("#hintBtn");
+  if (hintBtn) hintBtn.onclick = () => {
+    if (hinted || finished) return; hinted = true; hintBtn.disabled = true; play(k);
+    shuffle(opts().filter(o => o.dataset.k !== k && !o.classList.contains("dim"))).slice(0, 2).forEach(o => o.classList.add("dim"));
+    $("#msg").className = "msg"; $("#msg").textContent = hasAudio(k) ? "💡 剩下兩個選一個，聽聽看發音！" : "💡 剩下兩個選一個！";
+  };
+  opts().forEach(el => el.onclick = () => {
+    if (finished || el.classList.contains("dim") || el.classList.contains("bad")) return;
+    const right = el.dataset.k === k; tries++;
+    if (!right && level === "easy"){ el.classList.add("bad"); sfx("bad"); $("#msg").className = "msg bad"; $("#msg").textContent = "不是這個喔，再選一次！"; if (tries === 1) play(k); return; }
+    finished = true; if (hintBtn) hintBtn.disabled = true;
+    opts().forEach(o => { if (o.dataset.k === k) o.classList.add("ok"); else if (o !== el) o.classList.add("dim"); });
+    if (!right) el.classList.add("bad");
+    const clean = right && tries === 1 && !hinted;   // 一次就對、沒用提示
+    sfx(right ? "ok" : "bad"); setTimeout(() => play(k), 250);
+    onDone({right, clean, hinted, tries});
+  });
+}
+const hintRow = k => `<div class="btns" style="margin-top:0"><button class="b sec" id="hintBtn">💡 提示</button></div>`;
 function quiz(t, k){
   return new Promise(resolve=>{
     const type = Math.random() < .5 ? "pic" : "word", opts = shuffle([k, ...pickOthers(k,3)]);
     const head = type === "pic" ? `<div class="sub">${esc(t.name)}　看圖選出正確的太魯閣語</div><div>${svgOf(k,"big")}</div>`
       : `<div class="sub">${esc(t.name)}　這個太魯閣語是哪一種動物？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k)}</div>`;
     const body = opts.map(o=> type==="pic" ? `<div class="opt word" data-k="${o}">${o}</div>` : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
-    show(`<h2>🐾 動物格挑戰</h2>${head}<div class="opts">${body}</div><div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
+    show(`<h2>🐾 動物格挑戰 <small style="font-size:.5em">${level==="easy"?"🌱 新手":"🌳 挑戰"}</small></h2>${head}<div class="opts">${body}</div>${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
     if ($("#pl")){ $("#pl").onclick=()=>play(k); play(k); }
-    document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
-      const right = el.dataset.k === k;
-      document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
-      if (!right) el.classList.add("bad");
-      sfx(right?"ok":"bad"); setTimeout(()=>play(k), 250); record(k, type==="pic"?"看圖選字":"看字選圖", right);
+    choiceRound({k, onDone: ({right, clean, hinted, tries}) => {
+      record(k, (type==="pic"?"看圖選字":"看字選圖") + (hinted?"（提示）":"") + (tries>1?"（再試）":""), clean);
+      const back = !right && level !== "easy";
       $("#msg").className = "msg " + (right?"ok":"bad");
-      $("#msg").innerHTML = right ? `答對了！<span class="word">${k}</span> = ${A[k].zh}　⭐+1` : `正確答案是 <span class="word">${k}</span>（${A[k].zh}），退後 2 格`;
+      $("#msg").innerHTML = clean ? `答對了！<span class="word">${k}</span> = ${A[k].zh}　⭐+1`
+        : right ? `對了！<span class="word">${k}</span> = ${A[k].zh}　多唸幾次就記住了`
+        : `正確答案是 <span class="word">${k}</span>（${A[k].zh}），退後 2 格`;
       $("#nx").innerHTML = `${playBtn(k,"pl2","🔊 再聽一次")}<button class="b green" id="ok">繼續</button>`;
       if ($("#pl2")) $("#pl2").onclick=()=>play(k);
-      $("#ok").onclick = async ()=>{ hide(); if (right){ t.stars++; sfx("star"); renderPanel(); } else await moveTo(t, Math.max(0, t.pos-2)); resolve(); };
-    });
+      $("#ok").onclick = async ()=>{ hide(); if (clean){ t.stars++; sfx("star"); renderPanel(); } else if (back) await moveTo(t, Math.max(0, t.pos-2)); resolve(); };
+    }});
   });
 }
 function prevAnimals(pos, n=3){ const out=[]; for(let i=pos-1;i>=1&&out.length<n;i--) if(P[i].t==="a"&&!out.includes(P[i].k)) out.unshift(P[i].k); for(const k of shuffle(KEYS)){ if(out.length>=n) break; if(!out.includes(k)) out.push(k); } return out; }
@@ -618,7 +646,7 @@ function soloMission(t, m){
       show(`<h2>⭐ 任務 2：拼字挑戰</h2><div class="sub">把這隻動物的太魯閣語拼出來！</div>
         <div>${svgOf(k,"big")}</div><div class="rec">${playBtn(k)}</div><div class="spell word" id="sp"></div>
         <div class="letters" id="lt">${pool.map(p=>`<button data-i="${p.i}" data-c="${p.c}">${p.c}</button>`).join("")}</div>
-        <div class="btns" id="ctl"><button class="b sec" id="bs">⌫ 退一格</button><button class="b sec" id="tip">💡 提示第一個字母</button></div>
+        <div class="btns" id="ctl"><button class="b sec" id="bs">⌫ 退一格</button><button class="b sec" id="tip">💡 提示</button></div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if ($("#pl")) $("#pl").onclick = ()=>play(k);
       const draw = ()=>{ $("#sp").textContent = typed.map(x=>x.c).join("") || " "; document.querySelectorAll("#lt button").forEach(b=>b.disabled = typed.some(x=>x.i==b.dataset.i)); };
@@ -630,23 +658,22 @@ function soloMission(t, m){
         else { sfx("bad"); $("#msg").className="msg bad"; $("#msg").textContent = "還不對喔，退格修改看看"; } };
       document.querySelectorAll("#lt button").forEach(b=>b.onclick=()=>{ if(typed.length<letters.length){ typed.push({c:b.dataset.c,i:b.dataset.i}); draw(); check(); } });
       $("#bs").onclick = ()=>{ typed.pop(); $("#msg").textContent=""; draw(); };
-      $("#tip").onclick = ()=>{ usedTip = true; $("#msg").className="msg"; $("#msg").innerHTML = `第一個字母是 <span class="word">${k[0]}</span>`; };
+      $("#tip").onclick = ()=>{ usedTip = true; play(k); const n = typed.length; const ok = typed.map(x=>x.c).join("") === k.slice(0,n);
+        $("#msg").className="msg"; $("#msg").innerHTML = !ok ? "前面有拼錯的字母，先按「退一格」修改" : level==="easy" ? `下一個字母是 <span class="word">${k[n]}</span>` : `第一個字母是 <span class="word">${k[0]}</span>`; };
       draw();
     } else {
       const k = KEYS.filter(hasAudio).length ? shuffle(KEYS.filter(hasAudio))[0] : randKey(), opts = shuffle([k, ...pickOthers(k,3)]), listen = hasAudio(k);
       show(`<h2>⭐ 任務 3：聽音找動物</h2><div class="sub">${listen?"聽族語發音，選出正確的動物！":"讀族語單字，選出正確的動物！"}答對前進 2 格</div>
         ${listen?'<div class="btns"><button class="b sec" id="pl">🔊 播放發音</button></div>':`<div class="wordbig word">${k}</div>`}
         <div class="opts">${opts.map(o=>`<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("")}</div>
-        <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
+        ${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if (listen){ $("#pl").onclick = ()=>play(k); play(k); }
-      document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
-        const right = el.dataset.k === k;
-        document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
-        if(!right) el.classList.add("bad"); sfx(right?"ok":"bad"); record(k, "任務3聽音", right);
+      choiceRound({k, onDone: ({right, clean, hinted, tries}) => {
+        record(k, "任務3聽音" + (hinted?"（提示）":"") + (tries>1?"（再試）":""), clean);
         $("#msg").className = "msg " + (right?"ok":"bad");
-        $("#msg").innerHTML = right ? `答對了！<span class="word">${k}</span>　⭐+2，前進 2 格` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
-        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(right, 2);
-      });
+        $("#msg").innerHTML = clean ? `答對了！<span class="word">${k}</span>　⭐+2，前進 2 格` : right ? `對了！<span class="word">${k}</span> = ${A[k].zh}　下次試試不用提示` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
+        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(clean, 2);
+      }});
     }
   });
 }
@@ -670,17 +697,14 @@ function groupMission(t, m){
       show(`<h2>⭐ 任務 3：聽音找動物</h2><div class="sub">${esc(t.name)}　聽族語發音，選出正確的動物！答對前進 2 格</div>
         <div class="btns">${playBtn(k,"pl","🔊 播放發音")}<button class="b sec" id="tc">👩‍🏫 老師唸（顯示單字）</button></div><div class="msg" id="tw"></div>
         <div class="opts">${opts.map(o=>`<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("")}</div>
-        <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
+        ${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
       if ($("#pl")){ $("#pl").onclick = ()=>play(k); play(k); }
       $("#tc").onclick = ()=>{ $("#tw").innerHTML = `<span class="word" style="font-size:1.4em">${k}</span>　<span style="font-size:.6em">（唸完請點這裡隱藏）</span>`; };
       $("#tw").onclick = ()=>{ $("#tw").innerHTML = ""; };
-      document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
-        const right = el.dataset.k === k;
-        document.querySelectorAll(".opt").forEach(o=>{ if(o.dataset.k===k) o.classList.add("ok"); else if(o!==el) o.classList.add("dim"); });
-        if(!right) el.classList.add("bad"); sfx(right?"ok":"bad");
-        $("#msg").className = "msg " + (right?"ok":"bad"); $("#msg").innerHTML = right ? `答對了！⭐+2，前進 2 格` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
-        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>done(right, 2);
-      });
+      choiceRound({k, onDone: ({right, clean}) => {
+        $("#msg").className = "msg " + (right?"ok":"bad"); $("#msg").innerHTML = clean ? `答對了！⭐+2，前進 2 格` : right ? `對了！<span class="word">${k}</span> = ${A[k].zh}` : `答案是 <span class="word">${k}</span>（${A[k].zh}）`;
+        $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>done(clean, 2);
+      }});
     }
   });
 }
@@ -738,7 +762,7 @@ $("#btnWords").onclick = ()=>{ if(!busy) wordCard(KEYS[0]); };
 $("#btnSfx").onclick = ()=>{ sfxOn = !sfxOn; $("#btnSfx").textContent = "音效：" + (sfxOn?"開":"關"); };
 $("#btnFull").onclick = ()=>{ try{ const d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen).call(d); }catch(e){} };
 document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("#mask").classList.contains("show")){ e.preventDefault(); roll(); } });
-window.__dbg = { get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, get P(){ return P; }, view, goal };
+window.__dbg = { get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, quiz, get P(){ return P; }, view, goal };
 
 /* 啟動：等字型載入再畫字牌 */
 (async () => {
