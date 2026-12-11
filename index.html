@@ -421,10 +421,11 @@ function treasureHut(z){
   huts[z] = {g, lid, glow};
   if (t && done[t.id]) lid.rotation.x = -1.9;
 }
+const islandSigns = [];
 function islandSign(z){
   const t = themeOfZone(z), ready = t && t.words.length, q = zp(z, 0, -ISL_R+2.2);
   const s = sprite(labelTex(`${t.icon} ${t.name.replace("路線","")}島`, ready ? t.area : "即將開放", {cjkTop:true, topSize:66, bg: ready?"#fff4c8":"#eeeae0", line: ready?"#c9961e":"#a09a8a"}), 3, 1.29);
-  s.position.set(q.x, q.y + 3.4, q.z); scene.add(s);
+  s.position.set(q.x, q.y + 3.4, q.z); scene.add(s); islandSigns.push(s);
 }
 Object.keys(ZONES).forEach(z => {
   const Z = ZONES[z]; useStyle(z);
@@ -593,6 +594,7 @@ function loop(){
   raft.position.x = -6 + Math.sin(t*.2)*2; raft.rotation.y = Math.sin(t*.3)*.3;
   if (treasureGlow) treasureGlow.material.opacity = .18 + Math.sin(t*2)*.08;
   tokens.forEach((g,i) => { if (g.userData.ring.visible) g.userData.ring.rotation.z = t; });
+  const showSigns = view.dist > 36; islandSigns.forEach(s => s.visible = showSigns);   // 拉近時隱藏島名牌，才不會擋住格子
   applyCam(); renderer.render(scene, camera); requestAnimationFrame(loop);
 }
 
