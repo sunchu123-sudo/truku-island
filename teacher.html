@@ -42,7 +42,15 @@ td.n{text-align:right}
 .bar{height:14px;background:#eee3c8;border-radius:7px;overflow:hidden;min-width:120px}
 .bar i{display:block;height:100%;background:var(--green)}
 .bar.lo i{background:#d9822b}
-h2{font-size:20px;margin:26px 0 10px}
+h2{font-size:20px;margin:26px 0 10px}h3{font-size:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}
+.filters input,.filters select{font:inherit;font-size:16px;padding:6px;border:2px solid var(--line);border-radius:8px;min-height:40px}
+.defs{background:#eef5e6;border-radius:10px;padding:8px 12px;margin:12px 0}.defs summary{cursor:pointer;font-weight:700}.defs li{margin:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cards div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.cards b{display:block;font-size:26px;color:var(--green)}
+.muted{color:#7a5a3a;font-size:14px}.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.b.mini{min-height:32px;padding:4px 10px;font-size:13px}tr.sel{background:#fff6dc}
+.detail{background:#fffaf0;border:2px solid #e0a83a;border-radius:12px;padding:10px 12px;margin-top:12px}
 .sample{font-size:13px;color:#b5741e}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -67,7 +75,7 @@ function loginView(msg=""){
 }
 
 function main(tab){
-  $("#app").innerHTML = `<nav><button data-t="rec">🎙️ 錄製發音</button><button data-t="stats">📊 學習紀錄</button><button data-t="help">📋 名單與設定</button></nav><main id="m"></main>`;
+  $("#app").innerHTML = `<nav><button data-t="rec">🎙️ 錄製發音</button><button data-t="stats">📊 學習分析</button><button data-t="help">📋 名單與設定</button></nav><main id="m"></main>`;
   document.querySelectorAll("nav button").forEach(b=>{ b.classList.toggle("on", b.dataset.t===tab); b.onclick=()=>main(b.dataset.t); });
   ({rec:recView, stats:statsView, help:helpView})[tab]();
 }
@@ -114,23 +122,91 @@ async function recView(){
   };
 }
 
-/* ---------- 學習紀錄 ---------- */
+/* ---------- 學習分析（單字掌握度、錯題、班級統計） ---------- */
+let TS = { from: "", to: "", activity: "", view: "all", seat: "" };
+const pctTxt = v => v === null || v === undefined ? "尚無資料" : Math.round(v * 100) + "%";
+const stName = s => ({ new: "○ 還沒練", learning: "✎ 練習中", review: "↻ 待複習", mastered: "★ 已熟練" })[s] || s;
+const actName = a => (LEARN.ACT[a] || {}).label || a;
 async function statsView(){
   $("#m").innerHTML = "載入中…";
-  let r; try { r = await api("stats",{pw}); } catch(e){ $("#m").textContent = "⚠️ " + e.message; return; }
-  const pct = (a,b)=> b ? Math.round(a/b*100) : 0;
-  $("#m").innerHTML = `<p class="tip">00 號（老師測試帳號）不列入統計。原始紀錄都在 Google 試算表的「作答紀錄」「闖關紀錄」分頁。</p>
-  <h2>每位學生</h2><div class="scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>闖關次數</th><th>最高星星</th><th>答題數</th><th>正確率</th><th>最常錯的單字</th><th>最近一次</th></tr></thead><tbody>
-  ${r.students.map(s=>`<tr><td>${esc(s.seat)}</td><td>${esc(s.name)}</td><td class="n">${s.games}</td><td class="n">⭐${s.best}</td><td class="n">${s.total}</td>
-    <td><div class="bar ${pct(s.right,s.total)<70?'lo':''}"><i style="width:${pct(s.right,s.total)}%"></i></div> ${s.total?pct(s.right,s.total)+'%':'—'}</td>
-    <td class="word">${s.wrong.map(w=>esc(w[0].split(",")[0])+" ×"+w[1]).join("、")||"—"}</td><td>${esc(s.last||"—")}</td></tr>`).join("")}
+  let st; try { st = (await api("teacherStats", { pw, from: TS.from, to: TS.to, activity: TS.activity })).stats; }
+  catch(e){ $("#m").textContent = "⚠️ " + e.message; if (/密碼/.test(e.message)) loginView(e.message); return; }
+  window.__ST = st;
+  const o = st.overview, acts = Object.keys(LEARN.ACT).filter(a => a !== "legacy");
+  const bar = v => v === null ? "" : `<div class="bar ${v < .7 ? "lo" : ""}"><i style="width:${Math.round(v*100)}%"></i></div>`;
+  const stu = TS.seat ? st.students.find(s => s.seat === TS.seat) : null;
+  $("#m").innerHTML = `
+  <form class="filters" id="flt">
+    <label>從 <input type="date" id="f1" value="${TS.from}"></label><label>到 <input type="date" id="f2" value="${TS.to}"></label>
+    <label>活動 <select id="f3"><option value="">全部活動</option>${acts.map(a => `<option value="${a}" ${TS.activity===a?"selected":""}>${actName(a)}</option>`).join("")}</select></label>
+    <button class="b" type="submit">套用篩選</button><button class="b sec" type="button" id="fclr">清除</button>
+  </form>
+  <details class="defs"><summary>統計怎麼算？（點開看定義）</summary><ul>
+    <li><b>有效作答</b>：個人模式、有作答結果的題目（看圖選字、看字選圖、聽音選圖、拼字、任務1排序、今天要複習）。看單字卡、播放發音、翻牌配對、口說只記錄練習，<b>不算</b>有效作答。</li>
+    <li><b>首次答對率</b>＝第一次就選對而且沒用提示的次數 ÷ 有效作答次數。沒有作答時顯示「尚無資料」，不是 0%。</li>
+    <li><b>已熟練</b>：至少 3 次有效作答、跨 2 個日期，而且最近 3 次都第一次就答對、沒用提示。熟練後再答錯會變「待複習」。</li>
+    <li><b>待複習</b>：還沒訂正的錯題、訂正後隔天和三天後的到期複習，或曾經熟練又答錯。</li>
+    <li><b>不列入正式統計</b>：00 號測試帳號、重複送出的紀錄（同一個紀錄ID只算一次）。小組紀錄另外統計，不算進個人。</li>
+    <li>日期篩選套用在作答與練習人數；單字狀態和待複習是看「到今天為止的全部紀錄」。今天：${st.today}</li></ul></details>
+  <h2>全班概況</h2>
+  <div class="cards">
+    <div><b>${o.roster}</b>名單人數</div><div><b>${o.practiced}</b>期間內練習人數</div><div><b>${o.notStarted}</b>尚未開始</div>
+    <div><b>${o.answers}</b>有效作答次數</div><div><b>${pctTxt(o.firstRate)}</b>首次答對率</div><div><b>${o.dueStudents}</b>有到期複習的人數</div>
+  </div>
+  ${o.notStartedList.length ? `<p class="muted">尚未開始：${o.notStartedList.map(esc).join("、")}</p>` : ""}
+  <p class="muted">已排除測試帳號紀錄 ${st.excluded.test} 筆。</p>
+  <div class="row-btns"><button class="b sec" id="csvR">⬇ 匯出篩選後的作答紀錄 CSV</button><button class="b sec" id="csvW">⬇ 匯出單字分析 CSV</button><button class="b sec" id="csvS">⬇ 匯出學生統計 CSV</button></div>
+  <div id="csvBox"></div>
+
+  <h2>單字分析</h2><div class="scroll"><table><thead><tr><th>族語</th><th>中文</th><th>作答人數</th><th>作答次數</th><th>首次答對率</th><th>提示使用率</th><th>常見錯誤（誤選）</th><th>全班狀態（○✎↻★）</th></tr></thead><tbody>
+  ${st.words.map(w => `<tr><td class="word">${esc(w.word)}</td><td>${esc((A[w.word]||{}).zh||"")}</td><td class="n">${w.students}</td><td class="n">${w.answers}</td>
+    <td>${bar(w.firstRate)} ${pctTxt(w.firstRate)}</td><td class="n">${pctTxt(w.hintRate)}</td>
+    <td class="word">${w.errors.length ? w.errors.map(e => esc(e[0]) + " ×" + e[1]).join("、") : "—"}</td>
+    <td class="n">${w.states.new}／${w.states.learning}／${w.states.review}／${w.states.mastered}</td></tr>`).join("")}
   </tbody></table></div>
-  <h2>每個單字</h2><div class="scroll"><table><thead><tr><th>族語</th><th>中文</th><th>發音</th><th>作答次數</th><th>答對率</th></tr></thead><tbody>
-  ${r.words.map(w=>`<tr><td class="word">${w.key}</td><td>${w.zh}</td><td>${r.hasAudio[w.key]?'✅':'—'}</td><td class="n">${w.total}</td>
-    <td><div class="bar ${pct(w.right,w.total)<70?'lo':''}"><i style="width:${pct(w.right,w.total)}%"></i></div> ${w.total?pct(w.right,w.total)+'%':'—'}</td></tr>`).join("")}
+
+  <h2>個別學生</h2><div class="scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>有效作答</th><th>首次答對率</th><th>用提示</th><th>○還沒練</th><th>✎練習中</th><th>↻待複習</th><th>★已熟練</th><th>最近一次</th><th></th></tr></thead><tbody>
+  ${st.students.map(s => `<tr class="${TS.seat===s.seat?"sel":""}"><td>${esc(s.seat)}</td><td>${esc(s.name)}</td><td class="n">${s.answers}</td><td>${pctTxt(s.firstRate)}</td><td class="n">${s.hints}</td>
+    <td class="n">${s.count.new}</td><td class="n">${s.count.learning}</td><td class="n">${s.count.review}</td><td class="n">${s.count.mastered}</td><td>${s.lastDate || "尚未開始"}</td>
+    <td><button class="b sec mini" data-seat="${esc(s.seat)}">看詳細</button></td></tr>`).join("")}
   </tbody></table></div>
+  ${stu ? `<div class="detail" id="detail"><h2>${esc(stu.seat)} 號 ${esc(stu.name)} 的單字狀態</h2>
+    <div class="scroll"><table><thead><tr><th>族語</th><th>狀態</th><th>原因</th><th>有效作答</th><th>首次答對</th><th>用提示</th><th>下次複習</th></tr></thead><tbody>
+    ${stu.words.map(w => `<tr><td class="word">${esc(w.word)}</td><td>${stName(w.state)}</td><td>${esc(w.reason||"")}</td><td class="n">${w.answers || "尚無資料"}</td><td class="n">${w.answers ? w.firstCorrect : "—"}</td><td class="n">${w.answers ? w.hints : "—"}</td><td>${w.nextReview || (w.unresolved ? "還沒訂正" : "—")}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p><b>待複習內容：</b>${stu.due.length ? stu.due.map(esc).join("、") : "目前沒有"}</p>
+    <h3>近期紀錄（篩選期間）</h3>${recTable(st.records.filter(r => r.seat === stu.seat).slice(0, 30))}</div>` : ""}
+
+  <h2>小組紀錄（全班分組，不算進個人）</h2>
+  ${st.groups.length ? `<div class="scroll"><table><thead><tr><th>日期</th><th>小組</th><th>作答題數</th><th>首次答對率</th><th>口說／比手畫腳（教師確認）</th></tr></thead><tbody>
+    ${st.groups.map(g => `<tr><td>${g.date}</td><td>${esc(g.group)}</td><td class="n">${g.answers}</td><td>${pctTxt(g.answers ? g.first / g.answers : null)}</td><td class="n">${g.speak ? g.speakOk + " / " + g.speak + " 次通過" : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">篩選期間沒有小組紀錄（尚無資料）。</p>`}
+
+  <h2>近期紀錄（篩選期間，最新 50 筆）</h2>${recTable(st.records.slice(0, 50))}
   <div style="margin-top:16px"><button class="b sec" id="rf">🔄 重新整理</button></div>`;
+  $("#flt").onsubmit = e => { e.preventDefault(); TS.from = $("#f1").value; TS.to = $("#f2").value; TS.activity = $("#f3").value; statsView(); };
+  $("#fclr").onclick = () => { TS = { from: "", to: "", activity: "", view: "all", seat: TS.seat }; statsView(); };
+  document.querySelectorAll("[data-seat]").forEach(b => b.onclick = () => { TS.seat = b.dataset.seat; statsView().then(() => { const d = $("#detail"); if (d) d.scrollIntoView(); }); });
   $("#rf").onclick = statsView;
+  $("#csvR").onclick = () => csvOut("學習紀錄", ["紀錄ID","時間","日期","座號","姓名","模式","小組","活動","技能","單字ID","題目ID","場次ID","首次答對","最後答對","嘗試次數","使用提示","有效作答","誤選","備註"],
+    st.records.map(r => [r.id, r.ts, r.date, r.seat, r.name, r.mode, r.group, actName(r.activity), r.skill, r.word, r.qid, r.session, r.first, r.final, r.attempts, r.hint, r.valid, r.wrong, r.note]));
+  $("#csvW").onclick = () => csvOut("單字分析", ["族語","中文","作答人數","作答次數","首次答對率","提示使用率","常見錯誤","還沒練","練習中","待複習","已熟練"],
+    st.words.map(w => [w.word, (A[w.word]||{}).zh||"", w.students, w.answers, pctTxt(w.firstRate), pctTxt(w.hintRate), w.errors.map(e => e[0] + "×" + e[1]).join(" "), w.states.new, w.states.learning, w.states.review, w.states.mastered]));
+  $("#csvS").onclick = () => csvOut("學生統計", ["座號","姓名","有效作答","首次答對率","用提示次數","還沒練","練習中","待複習","已熟練","待複習單字","最近一次"],
+    st.students.map(s => [s.seat, s.name, s.answers, pctTxt(s.firstRate), s.hints, s.count.new, s.count.learning, s.count.review, s.count.mastered, s.due.join(" "), s.lastDate || "尚未開始"]));
+}
+function recTable(rows){
+  if (!rows.length) return `<p class="muted">尚無資料</p>`;
+  return `<div class="scroll"><table><thead><tr><th>時間</th><th>學生／小組</th><th>活動</th><th>技能</th><th>單字</th><th>首次答對</th><th>嘗試</th><th>提示</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${esc(String(r.ts).replace("T"," ").slice(5,16))}</td><td>${esc(r.mode === "小組" ? "👥 " + r.group : r.seat + " " + r.name)}</td><td>${esc(actName(r.activity))}</td><td>${esc(r.skill||"")}</td><td class="word">${esc(r.word||"")}</td>
+    <td>${r.first === true ? "✔" : r.first === false ? "✘" : "—"}</td><td class="n">${r.valid ? r.attempts : "—"}</td><td>${r.hint ? "用了" : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function csvOut(name, head, rows){
+  const cell = v => { v = v === null || v === undefined ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = "﻿" + [head].concat(rows).map(r => r.map(cell).join(",")).join("\r\n");
+  const fname = `太魯閣族語學習島_${name}_${TS.from||"全部"}_${TS.to||"今天"}.csv`;
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); } catch(e){}
+  $("#csvBox").innerHTML = `<p class="muted">已產生「${esc(fname)}」（${rows.length} 筆）。如果沒有自動下載，可以複製下面的內容貼到 Excel：</p><textarea readonly rows="4" style="width:100%">${esc(csv.slice(1))}</textarea><button class="b sec" id="cpy">📋 複製</button>`;
+  $("#cpy").onclick = () => { try { navigator.clipboard.writeText(csv.slice(1)); $("#cpy").textContent = "✔ 已複製"; } catch(e){} };
 }
 
 /* ---------- 名單與設定 ---------- */
