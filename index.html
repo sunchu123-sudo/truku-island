@@ -156,6 +156,12 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
 .mc.done{animation:pop .4s}
 .mstat{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:calc(var(--u)*1.1)}
 .mstat .on{background:#fff1b8;border-radius:10px;padding:0 8px;outline:2px solid #e0a83a}
+#walkInfo{font-weight:800;font-size:calc(var(--u)*.95);line-height:1.5;padding:6px 4px 2px;color:#5a3a1a}#walkInfo b{color:#c0392b;font-size:1.15em}
+#joy{position:fixed;left:18px;bottom:64px;width:120px;height:120px;border-radius:50%;background:rgba(255,250,235,.55);border:3px solid rgba(107,68,35,.45);display:none;touch-action:none;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+#joy.show{display:block}#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#e8463c;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#walkToast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(-10px);background:#fffaf0;border:3px solid #e0a83a;border-radius:14px;padding:8px 16px;font-weight:800;color:#5a3a1a;opacity:0;pointer-events:none;transition:.25s;z-index:6;max-width:86vw;text-align:center}
+#walkToast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:700px){#joy{bottom:296px;left:12px;width:104px;height:104px}#joy i{width:44px;height:44px;margin:-22px 0 0 -22px}}
 @media (max-width:900px){#helpbar{display:none}}
 @media (max-width:700px){#hud{top:auto;bottom:50px;right:10px;min-width:0;width:calc(100vw - 20px)}#bar{top:auto;bottom:calc(50px + 140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -213,9 +219,12 @@ body.plant-playing #helpbar,body.plant-playing #net,body.plant-playing #tcorner,
   <div id="turn">準備開始</div>
   <div id="teams"></div>
   <div class="row"><div id="dice"></div><button class="b" id="rollBtn">🎲 擲骰子</button></div>
+  <div id="walkInfo" style="display:none"></div>
 </div>
 <div id="helpbar">拖曳旋轉・滾輪或雙指縮放・點圖像看單字卡・空白鍵擲骰子</div>
 <div id="net"></div>
+<div id="joy" aria-label="移動搖桿"><i></i></div>
+<div id="walkToast" role="status"></div>
 <a id="tcorner" href="teacher.html" target="_blank" rel="noopener">👩‍🏫 老師請按這裡進入教師後台</a>
 <div id="mask"><div id="card"></div></div>
 
@@ -312,6 +321,7 @@ function labelTex(top, bottom, opt={}){
   x.lineWidth = 10; x.strokeStyle = line; roundRect(x, 8, 8, 488, 192, 40); x.stroke();
   x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = fg;
   x.font = `700 ${opt.topSize||92}px "Comic Relief","Comic Sans MS",sans-serif`; if (opt.cjkTop) x.font = `900 ${opt.topSize||80}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  { let fs = opt.cjkTop ? (opt.topSize||80) : (opt.topSize||92); while (x.measureText(top).width > 450 && fs > 40){ fs -= 4; x.font = x.font.replace(/\d+px/, fs + "px"); } }  // 長詞（如 mhuway su balay）自動縮小
   x.fillText(top, 252, bottom ? 82 : 104);
   if (bottom){ x.fillStyle = opt.sub || "#8a5a2b"; x.font = `900 52px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`; x.fillText(bottom, 252, 160); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
@@ -537,9 +547,9 @@ Object.keys(ZONES).forEach(z => {
     const q2 = zp(z, 4.6, 6.4); cone(2.2, 3.8, 6, 0x5f9f58, q2.x, 1.5, q2.z); blockers.push([q2.x,q2.z,2.3]);
   }
   // 路線、起點、終點的位置先擋起來
-  ZROWS.forEach(([f,us]) => us.forEach(u => { const q = zp(z,u,f); blockers.push([q.x,q.z,1.25]); }));
-  [ZSTART, ZEND].forEach(([u,f]) => { const q = zp(z,u,f); blockers.push([q.x,q.z,1.6]); });
-  [[5,-1.4],[-5,1.4],[0,-4.4]].forEach(([u,f]) => { const q = zp(z,u,f); blockers.push([q.x,q.z,1]); });
+  ZROWS.forEach(([f,us]) => us.forEach(u => { const q = zp(z,u,f); blockers.push([q.x,q.z,1.25,1]); }));   // 第 4 個值＝格子，主角可以踩
+  [ZSTART, ZEND].forEach(([u,f]) => { const q = zp(z,u,f); blockers.push([q.x,q.z,1.6,1]); });
+  [[5,-1.4],[-5,1.4],[0,-4.4]].forEach(([u,f]) => { const q = zp(z,u,f); blockers.push([q.x,q.z,1,1]); });   // 路線轉彎處的空地（只是不放裝飾）
   treasureHut(z); islandSign(z);
   SPOTS.forEach(([u,f],i) => { const q = zp(z,u,f); if (!freeOn(z,q.x,q.z,.6)) return; blockers.push([q.x,q.z,1.2]); LANDMARK[z][i](q.x, q.z, Math.atan2(-Z.f[0], -Z.f[1])); });
   for (let n=0, made=0; n<900 && made<34; n++){ const a = rnd()*Math.PI*2, r = Math.sqrt(rnd())*(ISL_R-1.2), x = cx+Math.cos(a)*r, zz = cz+Math.sin(a)*r;
@@ -572,7 +582,8 @@ function buildPath(theme, redraw = false){
   const routeRoot = group;
   let P = [], tiles = [], idleObjs = [];
   const z = theme.zone; useStyle(z);
-  const w = theme.id === "plants" ? shuffle(theme.words).slice(0, 10) : theme.words, missionAt = {3:0, 7:1, 11:2};
+  const w = theme.id === "plants" ? shuffle(theme.words).slice(0, 10) : theme.id === "daily" ? shuffle(theme.words) : theme.words,  // 日常用語 16 個多於格子數，每局隨機排
+      missionAt = {3:0, 7:1, 11:2};
   const pos = []; ZROWS.forEach(([f,us]) => us.forEach(u => pos.push(zp(z,u,f))));
   P = [{t:"start", p:zp(z, ...ZSTART)}];
   let ai = 0;
@@ -624,7 +635,7 @@ const OFFS = [[-.35,.35],[.35,.35],[-.35,-.25],[.35,-.25]];
 function tokenSpot(i, ti){ const p = P[i].p, o = teams.length === 1 ? [0,.4] : OFFS[ti]; return new THREE.Vector3(p.x+o[0], p.y + (P[i].t==="a"||P[i].t==="m" ? .28 : 0), p.z+o[1]); }
 function placeTokens(){
   while (tokenGroup.children.length) tokenGroup.remove(tokenGroup.children[0]);
-  tokens = teams.map((t,i) => { const g = makeToken(parseInt(t.color.slice(1),16), teams.length===1 ? "★" : String(i+1)); g.position.copy(tokenSpot(t.pos, i)); return g; });
+  tokens = teams.map((t,i) => { if (mode === "solo" && teams.length === 1 && theme.id !== "plants"){ const g = makeAvatar(); g.position.copy(P[t.pos].p); return g; } const g = makeToken(parseInt(t.color.slice(1),16), teams.length===1 ? "★" : String(i+1)); g.position.copy(tokenSpot(t.pos, i)); return g; });
   markActive();
 }
 function markActive(){ tokens.forEach((g,i) => g.userData.ring.visible = i === cur); }
@@ -669,6 +680,7 @@ cv.addEventListener("wheel", e => { e.preventDefault(); goal.dist = Math.max(10,
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 function pick(e){
   if (busy || $("#mask").classList.contains("show")) return;
+  if (isWalk()) return walkPick(e);
   mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(mouse, camera);
   const pickTiles = plantQuest ? pathViews.plants.tiles : teams.length ? tiles : Object.values(pathViews).flatMap(route => route.tiles);
   const hit = ray.intersectObjects(pickTiles, true)[0]; if (!hit) return;
@@ -680,6 +692,276 @@ function pick(e){
 }
 function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", () => { resize(); if (!teams.length) homeView(); });
+
+/* =====================================================================
+   島上的人物：在各島散步的族人、學生，和從部落小教室走過吊橋「進場」的學生
+   （只是裝飾，不擋格子；繞著島的外圈走，遇到房子、樹就掉頭）
+   ===================================================================== */
+const SKIN_C = [0xf2c9a0, 0xe0b088, 0xd29b6e], HAIR_C = [0x2b1d12, 0x3b2a1e, 0x4a2e1e];
+function makePerson(o = {}){
+  const g = new THREE.Group(), s = o.scale || 1, skin = SKIN_C[o.skin ?? 0];
+  const legs = [], arms = [];
+  [-.07, .07].forEach(x => { const l = new THREE.Group(); l.position.set(x, .3, 0); g.add(l); box(.075, .3, .09, o.pants ?? 0x3d4f7a, 0, -.15, 0, l); box(.09, .05, .14, 0x3a2a1a, 0, -.3, .02, l); legs.push(l); });
+  const body = cyl(.12, .15, .36, 7, o.shirt ?? 0x4f86c6, 0, .48, 0, g);
+  if (o.truku){ const v = box(.26, .3, .05, TRUKU(), 0, .5, .12, g); v.castShadow = false; box(.26, .3, .05, TRUKU(), 0, .5, -.12, g).castShadow = false; }   // 太魯閣紅色菱紋背心
+  if (o.skirt) cyl(.15, .22, .2, 8, o.skirt, 0, .3, 0, g);
+  [-.17, .17].forEach(x => { const a = new THREE.Group(); a.position.set(x, .63, 0); g.add(a); box(.07, .28, .08, o.shirt ?? 0x4f86c6, 0, -.12, 0, a); ball(.045, skin, 0, -.28, 0, a); arms.push(a); });
+  const head = ball(.14, skin, 0, .8, 0, g); head.scale.set(1, 1.05, 1);
+  const hair = HAIR_C[o.hair ?? 0];
+  if (o.gray) cyl(.145, .15, .07, 8, 0xdcdcd4, 0, .9, 0, g); else { const h = ball(.15, hair, 0, .86, -.02, g); h.scale.set(1, .7, 1.05); }
+  if (o.long) box(.26, .26, .08, hair, 0, .74, -.1, g);
+  if (o.headband) cyl(.152, .152, .04, 10, 0xb8282c, 0, .86, 0, g);
+  if (o.cap) { cyl(.155, .155, .06, 10, o.cap, 0, .93, 0, g); box(.14, .02, .12, o.cap, 0, .9, .13, g); }
+  [-.05, .05].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.018, 6, 4), M(0x2b1d12)); e.position.set(x, .82, .13); g.add(e); });
+  if (o.bag) box(.2, .24, .1, o.bag, 0, .52, -.15, g);                     // 書包
+  if (o.basket){ const b = cyl(.15, .11, .3, 8, 0xc89a5a, 0, .62, -.2, g); b.rotation.x = .15; ball(.07, 0xf2c14e, -.04, .78, -.2, g); ball(.06, 0x7cb35a, .05, .79, -.18, g); }  // 背簍
+  if (o.stick){ const st = cyl(.015, .015, .8, 5, 0x6b4a33, .06, -.1, .05, arms[1]); st.rotation.x = .1; }
+  g.scale.setScalar(s * 1.45);   // 和格子、房子比例相襯
+  g.userData = { legs, arms, wave: !!o.wave };
+  scene.add(g); return g;
+}
+function makeDog(){
+  const g = new THREE.Group(), c = 0xc8955a;
+  box(.36, .16, .16, c, 0, .22, 0, g); const hd = box(.15, .14, .14, c, .22, .3, 0, g); box(.08, .06, .1, 0xe8c9a0, .32, .27, 0, g);
+  [-.05, .05].forEach(z => box(.04, .08, .03, 0x8a5a32, .2, .4, z, g));
+  const legs = [[-.13,-.06],[-.13,.06],[.13,-.06],[.13,.06]].map(([x,z]) => { const l = new THREE.Group(); l.position.set(x, .16, z); g.add(l); box(.05, .16, .05, c, 0, -.08, 0, l); return l; });
+  const tail = box(.14, .04, .04, c, -.24, .32, 0, g); tail.rotation.z = .6;
+  g.scale.setScalar(1.35); g.userData = { legs, arms: [], tail, dog: true }; scene.add(g); return g;
+}
+const people = [];
+const blockedAt = (x, z, r = .35) => blockers.some(([bx, bz, br]) => Math.hypot(x - bx, z - bz) < br + r);
+/* 繞島外圈散步的人 */
+function stroller(zone, opts, rad, th){
+  const p = { kind: "ring", zone, g: opts.dog ? makeDog() : makePerson(opts), r: rad, r0: rad, th, dir: rnd() < .5 ? 1 : -1, speed: opts.dog ? .5 : (opts.slow ? .22 : .32), pause: rnd() * 3, ph: rnd() * 6, follow: opts.follow };
+  people.push(p); return p;
+}
+/* 從部落小教室走過吊橋進場、再走回來的學生 */
+function bridgePath(zone){
+  const Z = ZONES[zone], a = new THREE.Vector3(Z.f[0]*(HUB_R-.3), .12, Z.f[1]*(HUB_R-.3)), b = zp(zone, 0, -ISL_R+.5, .12);
+  const pts = [new THREE.Vector3(0, 0, 1.4), new THREE.Vector3(Z.f[0] > 0 ? 1.9 : -1.9, 0, 1.5), new THREE.Vector3(Z.f[0]*2.6 + Z.r[0]*.3, 0, Z.f[1]*2.6 + Z.r[1]*.3)];
+  for (let i = 0; i <= 12; i++){ const t = i/12, q = a.clone().lerp(b, t); q.y += .04 - Math.sin(t*Math.PI)*.35; pts.push(q); }
+  const side = rnd() < .5 ? 1 : -1, ins = zp(zone, side*1.6, -ISL_R+2.2); pts.push(ins);
+  return pts;
+}
+function walker(opts, delay){
+  const zs = Object.keys(ZONES), zone = zs[Math.floor(rnd()*zs.length)];
+  const p = { kind: "path", g: makePerson(opts), pts: bridgePath(zone), seg: 0, k: 0, back: false, wait: delay, speed: .55, ph: rnd()*6 };
+  p.g.position.copy(p.pts[0]); p.g.visible = delay <= 0; people.push(p); return p;
+}
+(function spawnPeople(){
+  const oldSeed = seed; seed = 4242;
+  const R0 = ISL_R - 2.4;
+  const kid = (shirt, bag, more = {}) => Object.assign({ scale: .8, shirt, pants: 0x2f3e66, bag, hair: Math.floor(rnd()*3), skin: Math.floor(rnd()*3) }, more);
+  // 動物島：獵人長輩帶著狗、小朋友
+  useStyle("NW");
+  stroller("NW", { truku: true, shirt: 0xf3ead8, pants: 0x3a2a1a, headband: true, gray: true, stick: true, slow: true }, R0, 1.2);
+  const dog = stroller("NW", { dog: true }, R0, 1.2); dog.follow = people[people.length - 2];
+  stroller("NW", kid(0xf2b84b, 0xd9534f, { wave: true }), R0 + .7, 3.8);
+  // 植物島：背背簍的媽媽、小朋友
+  useStyle("NE");
+  stroller("NE", { truku: true, shirt: 0xf3ead8, skirt: 0xb8282c, long: true, basket: true, slow: true, skin: 1 }, R0 + .3, 2.2);
+  stroller("NE", kid(0x7cc04a, 0x5b8fd1, { cap: 0xf2b84b }), R0 + .9, 5.0);
+  // 日常用語島：老師、爸爸、奶奶和小朋友
+  useStyle("SW");
+  stroller("SW", { shirt: 0xe8a33a, pants: 0x4a4a5a, long: true, skirt: 0x5b6fa8, wave: true }, R0 + .4, .5);
+  stroller("SW", { shirt: 0x4f86c6, pants: 0x3a3a48, skin: 2 }, R0, 2.6);
+  stroller("SW", { truku: true, shirt: 0xf3ead8, skirt: 0xb8282c, gray: true, slow: true }, R0 + .8, 4.2);
+  stroller("SW", kid(0xe0607a, 0xf2b84b), R0 + .3, 5.4);
+  // 數字島：兩個小朋友
+  useStyle("SE");
+  stroller("SE", kid(0x9a6ad0, 0x4f9a4a), R0 + .5, 1.0);
+  stroller("SE", kid(0xf06b5a, 0x5b8fd1, { wave: true }), R0, 4.0);
+  // 中央部落島：從小教室走過吊橋進場的學生
+  useStyle(null);
+  [0, 4, 9, 14].forEach((d, i) => walker(kid([0x4f86c6, 0xf2b84b, 0x7cc04a, 0xe0607a][i], [0xd9534f, 0x5b8fd1, 0xf2b84b, 0x4f9a4a][i]), d));
+  seed = oldSeed;
+})();
+function animLimbs(p, t, moving){
+  const u = p.g.userData, sw = moving ? Math.sin(t * (u.dog ? 14 : 9) + p.ph) * (u.dog ? .7 : .6) : 0;
+  u.legs.forEach((l, i) => l.rotation.x = (i % 2 ? sw : -sw));
+  if (u.dog){ u.tail.rotation.y = Math.sin(t * 12) * .5; return; }
+  u.arms.forEach((a, i) => { a.rotation.x = (i ? -sw : sw) * .8; a.rotation.z = 0; });
+  if (!moving && u.wave){ const a = u.arms[1]; a.rotation.z = -2.6 + Math.sin(t * 8) * .35; a.rotation.x = 0; }   // 停下來揮手
+}
+let lastPT = 0;
+function updatePeople(t){
+  const dt = Math.min(.05, t - lastPT); lastPT = t;
+  people.forEach(p => {
+    if (p.kind === "ring"){
+      const Z = ZONES[p.zone];
+      if (p.follow){ // 狗跟著主人，在主人後面一點
+        const f = p.follow; p.th += ((f.th - f.dir * .16) - p.th) * Math.min(1, dt * 3); p.r = f.r + .35;
+        const moving = f.pause <= 0; p.dir = f.dir; animLimbs(p, t, moving);
+      } else if (p.pause > 0){ p.pause -= dt; animLimbs(p, t, false); }
+      else {
+        const nth = p.th + p.dir * p.speed * dt / p.r, ax = Z.c[0] + Math.cos(nth + p.dir*.12) * p.r, az = Z.c[1] + Math.sin(nth + p.dir*.12) * p.r;
+        if (blockedAt(ax, az)) { p.dir *= -1; p.pause = .6 + rnd(); }
+        else { p.th = nth; p.r = p.r0 + Math.sin(t * .23 + p.ph) * .45; if (rnd() < dt * .08) p.pause = 1.5 + rnd() * 3; }
+        animLimbs(p, t, true);
+      }
+      const x = Z.c[0] + Math.cos(p.th) * p.r, z = Z.c[1] + Math.sin(p.th) * p.r;
+      p.g.position.set(x, Z.y + (p.pause > 0 ? 0 : Math.abs(Math.sin(t * 9 + p.ph)) * .025), z);
+      // 面向前進方向（切線）
+      const tx = -Math.sin(p.th) * p.dir, tz = Math.cos(p.th) * p.dir;
+      p.g.rotation.y = p.g.userData.dog ? Math.atan2(-tz, tx) : Math.atan2(tx, tz);
+    } else {
+      if (p.wait > 0){ p.wait -= dt; p.g.visible = p.wait <= 0; return; }
+      const A = p.pts[p.seg], B = p.pts[p.seg + 1], len = Math.max(.01, A.distanceTo(B));
+      p.k += p.speed * dt / len;
+      if (p.k >= 1){ p.k = 0; p.seg++;
+        if (p.seg >= p.pts.length - 1){ // 走到島上：停一下揮手，再走回小教室；回到小教室後換一座島
+          p.pts.reverse(); p.seg = 0; p.wait = 0; p.pauseT = 2.5;
+          if (p.back){ const zs = Object.keys(ZONES); p.pts = bridgePath(zs[Math.floor(Math.random()*zs.length)]); p.pauseT = 3; }
+          p.back = !p.back; }
+      }
+      if (p.pauseT > 0){ p.pauseT -= dt; p.g.userData.wave = true; animLimbs(p, t, false); return; }
+      p.g.userData.wave = false;
+      const a2 = p.pts[p.seg], b2 = p.pts[p.seg + 1]; p.g.position.lerpVectors(a2, b2, p.k);
+      p.g.position.y += Math.abs(Math.sin(t * 9 + p.ph)) * .025;
+      p.g.rotation.y = Math.atan2(b2.x - a2.x, b2.z - a2.z);
+      animLimbs(p, t, true);
+    }
+  });
+}
+
+/* =====================================================================
+   走路闖關（個人模式）：主角在島上自由走動，走到哪一格就挑戰那一格
+   操作：點地面／螢幕搖桿／方向鍵或 WASD。分組模式仍用擲骰子輪流。
+   全部格子過關後，走到寶藏屋打開寶箱。
+   ===================================================================== */
+const walk = { on: false, pos: new THREE.Vector3(), target: null, keys: {}, joy: { x: 0, y: 0 }, standing: -1, avatar: null, marks: {}, toastT: 0 };
+const isWalk = () => walk.on && mode === "solo" && teams.length === 1 && !plantQuest;
+const challengeIdx = () => P.map((c, i) => (c.t === "a" || c.t === "m") ? i : -1).filter(i => i >= 0);
+function walkProgress(){ const t = teams[0], all = challengeIdx(), c = (t && t.cleared) || new Set(); return { done: all.filter(i => c.has(i)).length, total: all.length }; }
+function makeAvatar(){
+  const g = makePerson({ shirt: 0xe8463c, pants: 0x2f3e66, bag: 0xf2b84b, hair: 0, scale: .9 });
+  scene.remove(g); tokenGroup.add(g);
+  const tag = sprite(labelTex("★ 我", "", { topSize: 110, bg: "#fff", fg: "#3e2a16", line: "#e8463c", cjkTop: true }), .62, .27); tag.position.set(0, 1.25 / 1.3, 0); tag.scale.multiplyScalar(1 / 1.3); g.add(tag);
+  const ring = add(new THREE.RingGeometry(.3, .4, 20), new THREE.MeshBasicMaterial({ color: 0xffd25e, transparent: true, opacity: .9 }), 0, .02, 0, g, false); ring.rotation.x = -Math.PI / 2;
+  g.userData.ring = ring; return g;
+}
+function zoneOfTheme(){ return ZONES[theme.zone]; }
+function startWalk(){
+  walk.on = true; walk.target = null; walk.standing = 0; walk.keys = {};
+  const t = teams[0]; t.cleared = new Set();
+  Object.values(walk.marks).forEach(m => m.parent && m.parent.remove(m)); walk.marks = {};
+  walk.pos.copy(P[0].p); walk.avatar = tokens[0];
+  $("#rollBtn").style.display = "none"; $("#dice").style.display = "none"; $("#walkInfo").style.display = ""; $("#joy").classList.add("show");
+  $("#helpbar").textContent = "點地面、用搖桿或方向鍵（WASD）走路・走到格子上就會挑戰・拖曳旋轉畫面";
+  { const Z = zoneOfTheme(); goal.az = Math.atan2(-Z.f[0], -Z.f[1]); }   // 鏡頭站在主角背後，看向島的內側
+  goal.target.copy(walk.pos); goal.dist = innerWidth < 700 ? 17 : 15; goal.el = .9;
+  renderPanel(); walkInfo(); toast("走到格子上就會出題，全部過關後到寶藏屋 🏆");
+}
+function stopWalk(){
+  walk.on = false; walk.target = null;
+  $("#rollBtn").style.display = ""; $("#dice").style.display = ""; $("#walkInfo").style.display = "none"; $("#joy").classList.remove("show");
+}
+function walkInfo(){ if (!isWalk()) return; const { done, total } = walkProgress();
+  $("#walkInfo").innerHTML = done < total ? `🚶 已過關 <b>${done}</b> / ${total} 格　走到還沒打勾 ✔ 的格子上挑戰` : `🏆 全部過關！走到 <b>寶藏屋</b> 打開寶箱`; }
+function toast(msg){ const el = $("#walkToast"); el.textContent = msg; el.classList.add("show"); clearTimeout(walk.toastT); walk.toastT = setTimeout(() => el.classList.remove("show"), 2600); }
+/* 過關的格子：地上一圈綠色光環＋勾勾 */
+function markCleared(i){
+  if (walk.marks[i]) return; const p = P[i].p, g = new THREE.Group(); g.position.set(p.x, p.y + .25, p.z);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.62, .78, 28), new THREE.MeshBasicMaterial({ color: 0x5cc85a, transparent: true, opacity: .9, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; g.add(ring);
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#4caf50"; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill();
+  x.strokeStyle = "#fff"; x.lineWidth = 16; x.lineCap = "round"; x.beginPath(); x.moveTo(34, 66); x.lineTo(56, 88); x.lineTo(96, 42); x.stroke();
+  const s = sprite(new THREE.CanvasTexture(c), .5, .5); s.position.set(.62, .55, 0); g.add(s);
+  tokenGroup.add(g); walk.marks[i] = g;
+}
+/* 碰撞：房子、樹、火把等（格子本身可以踩） */
+const hardBlocked = (x, z) => blockers.some(([bx, bz, br, soft]) => !soft && br >= .9 && Math.hypot(x - bx, z - bz) < br * .75 + .1);   // 小花小石頭可以走過，房子、大樹、山擋住
+function insideIsland(x, z){ const Z = zoneOfTheme(); return Math.hypot(x - Z.c[0], z - Z.c[1]) < ISL_R - 1; }
+function tileAt(x, z){ let best = -1, bd = .62; P.forEach((c, i) => { const d = Math.hypot(x - c.p.x, z - c.p.z); if (d < bd){ bd = d; best = i; } }); return best; }
+async function stepOn(i){
+  const t = teams[0], c = P[i];
+  if (c.t === "start") return;
+  if (c.t === "end"){
+    const { done, total } = walkProgress();
+    if (done < total){ toast(`還有 ${total - done} 格還沒過關，完成後再來打開寶藏屋！`); return; }
+    busy = true; walk.target = null; t.pos = i; await finish(t); busy = false; return;
+  }
+  if (t.cleared.has(i)){ return; }
+  busy = true; walk.target = null; t.pos = i; walk.lastFail = false;
+  walk.pos.set(c.p.x, walk.pos.y, c.p.z);
+  await sleep(150);
+  await land(t);
+  if (!walk.lastFail){ t.cleared.add(i); markCleared(i); sfx("star"); }
+  else toast("這格還沒過關，等一下再回來挑戰！");
+  busy = false; renderPanel(); walkInfo();
+  const { done, total } = walkProgress(); if (done === total) toast("全部過關！快去寶藏屋 🏆");
+}
+let lastWT = 0;
+function updateWalk(t){
+  const dt = Math.min(.05, t - lastWT); lastWT = t;
+  if (!isWalk() || !walk.avatar) return;
+  const a = walk.avatar, Z = zoneOfTheme(), blocked = busy || $("#mask").classList.contains("show");
+  let vx = 0, vz = 0;
+  if (!blocked){
+    // 鍵盤／搖桿：以鏡頭方向為「前」
+    const kx = (walk.keys.right ? 1 : 0) - (walk.keys.left ? 1 : 0) + walk.joy.x, ky = (walk.keys.up ? 1 : 0) - (walk.keys.down ? 1 : 0) - walk.joy.y;
+    if (Math.abs(kx) + Math.abs(ky) > .05){
+      walk.target = null; const fx = -Math.sin(view.az), fz = -Math.cos(view.az), rx = -fz, rz = fx;   // 前方與右方
+      vx = fx * ky + rx * kx; vz = fz * ky + rz * kx; const l = Math.hypot(vx, vz); if (l > 1){ vx /= l; vz /= l; }
+    } else if (walk.target){
+      const dx = walk.target.x - walk.pos.x, dz = walk.target.z - walk.pos.z, d = Math.hypot(dx, dz);
+      if (d < .08) walk.target = null; else { vx = dx / d * Math.min(1, d * 3); vz = dz / d * Math.min(1, d * 3); }
+    }
+  }
+  const sp = 2.8 * dt, moving = Math.hypot(vx, vz) > .02;
+  if (moving){
+    let nx = walk.pos.x + vx * sp, nz = walk.pos.z + vz * sp;
+    if (!insideIsland(nx, nz) || hardBlocked(nx, nz)){   // 沿著障礙物滑開
+      if (insideIsland(nx, walk.pos.z) && !hardBlocked(nx, walk.pos.z)) nz = walk.pos.z;
+      else if (insideIsland(walk.pos.x, nz) && !hardBlocked(walk.pos.x, nz)) nx = walk.pos.x;
+      else { nx = walk.pos.x; nz = walk.pos.z; walk.target = null; }
+    }
+    walk.pos.x = nx; walk.pos.z = nz; a.rotation.y = Math.atan2(vx, vz);
+  }
+  const ti = tileAt(walk.pos.x, walk.pos.z), onTile = ti >= 0 && (P[ti].t === "a" || P[ti].t === "m");
+  const gy = Z.y + (onTile ? .28 : 0); walk.pos.y += (gy - walk.pos.y) * Math.min(1, dt * 12);
+  a.position.set(walk.pos.x, walk.pos.y + (moving ? Math.abs(Math.sin(t * 10)) * .03 : 0), walk.pos.z);
+  animLimbs({ g: a, ph: 0 }, t, moving);
+  if (!blocked && !moving) a.userData.wave = false;
+  // 鏡頭跟著主角
+  { const ahead = innerWidth < 700 ? 2.4 : .8, fx = -Math.sin(view.az), fz = -Math.cos(view.az);   // 手機下方有面板：鏡頭往前看一點，主角在畫面中間偏上
+    goal.target.lerp(new THREE.Vector3(walk.pos.x + fx * ahead, Z.y, walk.pos.z + fz * ahead), .08); }
+  // 發亮：還沒過關的格子輕輕閃
+  // 踩到格子
+  if (ti !== walk.standing){ walk.standing = ti; if (ti >= 0 && !blocked) stepOn(ti); }
+}
+/* 點地面走過去 */
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function walkPick(e){
+  mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(tiles, true)[0];
+  if (hit){ let o = hit.object; while (o && o.userData.i === undefined) o = o.parent; if (o){ const c = P[o.userData.i]; walk.target = new THREE.Vector3(c.p.x, 0, c.p.z); return; } }
+  groundPlane.constant = -zoneOfTheme().y; const q = new THREE.Vector3();
+  if (ray.ray.intersectPlane(groundPlane, q)){
+    const Z = zoneOfTheme(), dx = q.x - Z.c[0], dz = q.z - Z.c[1], d = Math.hypot(dx, dz), m = ISL_R - 1.1;
+    if (d > m){ q.x = Z.c[0] + dx / d * m; q.z = Z.c[1] + dz / d * m; }
+    walk.target = q; showTapMark(q);
+  }
+}
+let tapMark = null;
+function showTapMark(q){
+  if (!tapMark){ tapMark = new THREE.Mesh(new THREE.RingGeometry(.15, .25, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 })); tapMark.rotation.x = -Math.PI / 2; scene.add(tapMark); }
+  tapMark.position.set(q.x, zoneOfTheme().y + .06, q.z); tapMark.visible = true; tapMark.userData.t0 = performance.now();
+}
+const KEYMAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+addEventListener("keydown", e => { const k = KEYMAP[e.code]; if (!k || !isWalk() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; walk.keys[k] = true; e.preventDefault(); });
+addEventListener("keyup", e => { const k = KEYMAP[e.code]; if (k) walk.keys[k] = false; });
+addEventListener("blur", () => walk.keys = {});
+/* 螢幕搖桿 */
+function initJoystick(){
+  const j = $("#joy"), knob = j.querySelector("i"); let id = null, cx = 0, cy = 0;
+  const R = () => j.clientWidth / 2;
+  j.addEventListener("pointerdown", e => { id = e.pointerId; j.setPointerCapture(id); const r = j.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; move(e); e.stopPropagation(); });
+  const move = e => { if (e.pointerId !== id) return; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy), m = R() * .6; if (d > m){ dx = dx / d * m; dy = dy / d * m; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`; walk.joy.x = dx / m; walk.joy.y = dy / m; };
+  j.addEventListener("pointermove", move);
+  const end = e => { if (e.pointerId !== id) return; id = null; knob.style.transform = ""; walk.joy.x = walk.joy.y = 0; };
+  j.addEventListener("pointerup", end); j.addEventListener("pointercancel", end);
+}
 
 /* 動畫 */
 const clock = new THREE.Clock();
@@ -693,6 +975,8 @@ function loop(){
   raft.position.x = -6 + Math.sin(t*.2)*2; raft.rotation.y = Math.sin(t*.3)*.3;
   if (treasureGlow) treasureGlow.material.opacity = .18 + Math.sin(t*2)*.08;
   tokens.forEach((g,i) => { if (g.userData.ring.visible) g.userData.ring.rotation.z = t; });
+  updatePeople(t); updateWalk(t);
+  if (tapMark && tapMark.visible){ const k = (performance.now() - tapMark.userData.t0) / 600; tapMark.visible = k < 1; tapMark.scale.setScalar(1 + k); tapMark.material.opacity = .9 * (1 - k); }
   const showSigns = view.dist > 36; islandSigns.forEach(s => s.visible = showSigns);   // 拉近時隱藏島名牌，才不會擋住格子
   applyCam(); renderer.render(scene, camera); requestAnimationFrame(loop);
 }
@@ -729,7 +1013,7 @@ function logEv(o){
   else if (mode === "group" && teams[cur]) Rec.add(Object.assign({ group: teams[cur].name }, o));
 }
 function renderPanel(){
-  $("#teams").innerHTML = teams.map((t,i)=>`<div class="team ${i===cur?'active':''}"><span class="dot" style="background:${t.color}"></span><span class="nm">${esc(t.name)}</span><span>${t.pos===LAST()?'🏆':'第'+t.pos+'格'}</span><span class="st">⭐${t.stars}</span></div>`).join("");
+  $("#teams").innerHTML = teams.map((t,i)=>`<div class="team ${i===cur?'active':''}"><span class="dot" style="background:${t.color}"></span><span class="nm">${esc(t.name)}</span><span>${t.done?'🏆':isWalk()?'過關 '+walkProgress().done+'/'+walkProgress().total:'第'+t.pos+'格'}</span><span class="st">⭐${t.stars}</span></div>`).join("");
   $("#turn").innerHTML = !teams.length ? "選好主題就出發吧！" : mode==="solo" ? `🧒 ${esc(me.seat)} 號 ${esc(me.name)} 闖關中` : `輪到：<span style="color:${teams[cur].color}">${esc(teams[cur].name)}</span>`;
   markActive();
 }
@@ -748,7 +1032,7 @@ let playMode = "solo"; try { playMode = localStorage.getItem("truku_mode") || "s
 function home(){
   stopPlantQuest();
   $("#btnMem").textContent = theme.id === "plants" ? "🌿 植物任務" : "🃏 翻牌配對";
-  teams = []; me = null; Rec.clearUser(); placeTokens(); renderPanel(); $("#rollBtn").disabled = true; homeView();
+  stopWalk(); teams = []; me = null; Rec.clearUser(); placeTokens(); renderPanel(); $("#rollBtn").disabled = true; homeView();
   if (theme.id === "plants") return plantHome();
   const ready = THEMES.filter(t => t.words.length), soon = THEMES.filter(t => !t.words.length);
   const seg = (key, val, label) => `<button class="${(key==="m"?playMode:level)===val?"on":""}" data-${key}="${val}">${label}</button>`;
@@ -799,7 +1083,7 @@ function pinPad(seat, name){
   });
 }
 function startSolo(){ if (theme.id === "plants") return startPlantQuest("hunt"); buildPath(theme, true); mode = "solo"; cur = 0; teams = [{name:me.name, color:"#e8463c", pos:0, stars:0, done:false}]; tally = {total:0, right:0, t0:Date.now()};
-  hide(); placeTokens(); renderPanel(); const zc = zoneCenter(theme); goal.target.set(zc.x*.8,zc.y,zc.z*.8); goal.dist = 26; $("#rollBtn").disabled = false; }
+  hide(); placeTokens(); renderPanel(); startWalk(); }
 function groupSetup(){
   let n = 2; const names = ["第一組","第二組","第三組","第四組"];
   const render = () => {
@@ -812,7 +1096,7 @@ function groupSetup(){
     $("#bk").onclick = home;
     $("#go").onclick = () => { buildPath(theme, true); mode = "group"; me = null; Rec.clearUser();
       teams = [...Array(n)].map((_,i)=>({name:($("#tn"+i).value||names[i]).trim(), color:COLORS[i], pos:0, stars:0, done:false}));
-      cur = 0; hide(); placeTokens(); renderPanel(); const zc = zoneCenter(theme); goal.target.set(zc.x*.8,zc.y,zc.z*.8); goal.dist = 26; $("#rollBtn").disabled = false; };
+      stopWalk(); cur = 0; hide(); placeTokens(); renderPanel(); const zc = zoneCenter(theme); goal.target.set(zc.x*.8,zc.y,zc.z*.8); goal.dist = 26; $("#rollBtn").disabled = false; };
   };
   render();
 }
@@ -863,9 +1147,9 @@ function quiz(t, k){
   return new Promise(resolve=>{
     const type = Math.random() < .5 ? "pic" : "word", opts = shuffle([k, ...pickOthers(k,3)]);
     const head = type === "pic" ? `<div class="sub">${esc(t.name)}　看圖選出正確的太魯閣語</div><div>${svgOf(k,"big")}</div>`
-      : `<div class="sub">${esc(t.name)}　這個太魯閣語是哪一種${theme.id === "plants" ? "植物" : "動物"}？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k) || `<span class="anote">${audioStatus(k)}</span>`}</div>`;
+      : `<div class="sub">${esc(t.name)}　這個太魯閣語${theme.id === "plants" ? "是哪一種植物" : theme.id === "daily" ? "是什麼意思" : "是哪一種動物"}？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k) || `<span class="anote">${audioStatus(k)}</span>`}</div>`;
     const body = opts.map(o=> type==="pic" ? `<div class="opt word" data-k="${o}">${o}</div>` : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
-    show(`<h2>${theme.icon} ${theme.id === "plants" ? "植物" : "動物"}格挑戰 <small style="font-size:.5em">${level==="easy"?"🌱 新手":"🌳 挑戰"}</small></h2>${head}<div class="opts">${body}</div>${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
+    show(`<h2>${theme.icon} ${theme.id === "plants" ? "植物" : theme.id === "daily" ? "詞語" : "動物"}格挑戰 <small style="font-size:.5em">${level==="easy"?"🌱 新手":"🌳 挑戰"}</small></h2>${head}<div class="opts">${body}</div>${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
     if ($("#pl")){ $("#pl").onclick=()=>play(k); play(k); }
     choiceRound({k, onDone: ({right, clean, hinted, tries, firstWrong}) => {
       logEv({ activity: type==="pic" ? "quiz_pic" : "quiz_word", word: k, first: right && tries === 1, final: right, attempts: tries, hint: hinted, wrong: firstWrong, qid: `${theme.id}:${type}:${k}` });
@@ -873,15 +1157,15 @@ function quiz(t, k){
       $("#msg").className = "msg " + (right?"ok":"bad");
       $("#msg").innerHTML = clean ? `答對了！<span class="word">${k}</span> = ${A[k].zh}　⭐+1`
         : right ? `對了！<span class="word">${k}</span> = ${A[k].zh}　多唸幾次就記住了`
-        : `正確答案是 <span class="word">${k}</span>（${A[k].zh}），退後 2 格`;
+        : `正確答案是 <span class="word">${k}</span>（${A[k].zh}），${isWalk() ? "這格等一下再回來挑戰" : "退後 2 格"}`;
       $("#nx").innerHTML = `${playBtn(k,"pl2","🔊 再聽一次")}<button class="b green" id="ok">繼續</button>`;
       if ($("#pl2")) $("#pl2").onclick=()=>play(k);
-      $("#ok").onclick = async ()=>{ hide(); if (clean){ t.stars++; sfx("star"); renderPanel(); } else if (back) await moveTo(t, Math.max(0, t.pos-2)); resolve(); };
+      $("#ok").onclick = async ()=>{ hide(); if (clean){ t.stars++; sfx("star"); renderPanel(); } else if (back){ if (isWalk()) walk.lastFail = true; else await moveTo(t, Math.max(0, t.pos-2)); } resolve(); };
     }});
   });
 }
 function prevAnimals(pos, n=3){ const out=[]; for(let i=pos-1;i>=1&&out.length<n;i--) if(P[i].t==="a"&&!out.includes(P[i].k)) out.unshift(P[i].k); for(const k of shuffle(KEYS)){ if(out.length>=n) break; if(!out.includes(k)) out.push(k); } return out; }
-async function bonus(t, stars, move){ t.stars += stars; sfx("star"); renderPanel(); if (move){ await moveTo(t, Math.min(LAST(), t.pos+move)); if (t.pos===LAST()) await finish(t); } }
+async function bonus(t, stars, move){ t.stars += stars; sfx("star"); renderPanel(); if (move && !isWalk()){ await moveTo(t, Math.min(LAST(), t.pos+move)); if (t.pos===LAST()) await finish(t); } }
 function soloMission(t, m){
   return new Promise(resolve=>{
     const end = async (ok, move)=>{ hide(); if(ok) await bonus(t, 2, move); resolve(); };
@@ -910,7 +1194,7 @@ function soloMission(t, m){
       // 只放這個單字本身的字母（不加干擾字母），打亂順序；避免剛好是正確順序
       let pool = letters.map((c,i)=>({c,i}));
       for (let t = 0; t < 8; t++){ pool = shuffle(pool); if (pool.map(p=>p.c).join("") !== k) break; } let typed = [], usedTip = false, wrongTries = 0;
-      show(`<h2>⭐ 任務 2：拼字挑戰</h2><div class="sub">把圖片的太魯閣語拼出來！${k.includes(" ") ? "這個詞有兩個部分，記得加入空格。" : ""}</div>
+      show(`<h2>⭐ 任務 2：拼字挑戰</h2><div class="sub">把圖片的太魯閣語拼出來！${k.includes(" ") ? `這個詞有 ${k.split(" ").length} 個部分，記得加入空格。` : ""}</div>
         <div>${svgOf(k,"big")}</div><div class="rec">${playBtn(k)}</div><div class="spell word" id="sp"></div>
         <div class="letters" id="lt">${pool.map(p=>`<button data-i="${p.i}" data-c="${p.c}">${p.c === " " ? "␣ 空格" : p.c}</button>`).join("")}</div>
         <div class="btns" id="ctl"><button class="b sec" id="bs">⌫ 退一格</button><button class="b sec" id="tip">💡 提示</button></div>
@@ -1189,7 +1473,7 @@ function reviewItem(k, i, n){
     const ask = () => {
       const opts = shuffle([k, ...pickOthers(k, 3)]);
       const head = skill === "看圖辨字" ? `<div class="sub">看圖選出正確的太魯閣語</div><div>${svgOf(k, "big")}</div>`
-        : skill === "讀字辨義" ? `<div class="sub">這個太魯閣語是哪一種${theme.id === "plants" ? "植物" : "動物"}？</div><div class="wordbig word">${k}</div>`
+        : skill === "讀字辨義" ? `<div class="sub">這個太魯閣語${theme.id === "plants" ? "是哪一種植物" : theme.id === "daily" ? "是什麼意思" : "是哪一種動物"}？</div><div class="wordbig word">${k}</div>`
         : `<div class="sub">聽發音，選出正確的圖片</div><div class="btns"><button class="b sec" id="pl">🔊 再聽一次</button></div>`;
       const body = opts.map(o => skill === "看圖辨字" ? `<div class="opt word" data-k="${o}">${o}</div>` : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
       show(`<h2>📅 今天要複習　${i + 1} / ${n}</h2><div class="rtag">${skill}</div>${head}<div class="opts">${body}</div>
@@ -1350,8 +1634,8 @@ $("#btnWords").onclick = ()=>{ if(!busy) wordCard(KEYS[0]); };
 $("#btnMem").onclick = ()=>{ if(!busy) { if(theme.id === "plants"){ stopPlantQuest(); plantHome(); } else memorySetup(); } };
 $("#btnSfx").onclick = ()=>{ sfxOn = !sfxOn; $("#btnSfx").textContent = "音效：" + (sfxOn?"開":"關"); };
 $("#btnFull").onclick = ()=>{ try{ const d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen).call(d); }catch(e){} };
-document.addEventListener("keydown", e=>{ if(e.code==="Space" && !$("#mask").classList.contains("show")){ e.preventDefault(); roll(); } });
-window.__dbg = { memorySetup, memoryPlay, studentHub, startReview, myWords, get myProg(){ return myProg; }, get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, quiz, get P(){ return P; }, view, goal };
+document.addEventListener("keydown", e=>{ if(e.code==="Space" && !isWalk() && !$("#mask").classList.contains("show")){ e.preventDefault(); roll(); } });
+window.__dbg = { memorySetup, memoryPlay, studentHub, startReview, myWords, get myProg(){ return myProg; }, get t(){ return teams[0]; }, soloMission, groupMission, finish, hide, quiz, get P(){ return P; }, view, goal, walk, isWalk, walkProgress, camera, blockers };
 
 /* 啟動：等字型載入再畫字牌 */
 (async () => {
@@ -1360,7 +1644,7 @@ window.__dbg = { memorySetup, memoryPlay, studentHub, startReview, myWords, get 
   THEMES.filter(t => t.words.length).forEach(t => buildPath(t));
   setTheme(THEMES.find(t=>t.id===saved && t.words.length) || THEMES.find(t=>t.words.length));
   resize(); homeView(); Object.assign(view, {az:goal.az, el:goal.el, dist:goal.dist}); view.target.copy(goal.target);
-  setDice(1); renderPanel(); $("#rollBtn").disabled = true; loop(); home();
+  setDice(1); renderPanel(); $("#rollBtn").disabled = true; initJoystick(); loop(); home();
   document.getElementById("loading").remove();
   netInfo(); loadAudio().then(() => { netInfo(); if ($("#mask").classList.contains("show") && $("#card").dataset.view === "word") wordCard($("#card").dataset.k); });
 })();
