@@ -900,8 +900,9 @@ function soloMission(t, m){
     } else if (m === 1){
       // 拼字挑戰
       const k = randKey(); const letters = k.split("");
-      const extra = shuffle("abcdeghiklmnopqrstuwxy".split("").filter(c=>!letters.includes(c))).slice(0,2);
-      const pool = shuffle([...letters, ...extra].map((c,i)=>({c,i})));
+      // 只放這個單字本身的字母（不加干擾字母），打亂順序；避免剛好是正確順序
+      let pool = letters.map((c,i)=>({c,i}));
+      for (let t = 0; t < 8; t++){ pool = shuffle(pool); if (pool.map(p=>p.c).join("") !== k) break; }
       let typed = [];
       show(`<h2>⭐ 特殊任務 2</h2><div class="sub">族語拼字挑戰：把這隻動物的太魯閣語拼出來！</div>
         <div>${svgOf(k,"big")}</div><div class="rec">${playBtn(k)}</div>
