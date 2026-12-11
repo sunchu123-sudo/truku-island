@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>太魯閣族語學習島</title>
+<meta name="claude:search" content="太魯閣族語動物單字的 3D 闖關學習島。中央部落島用吊橋連到四座主題島，學生擲骰子沿石板路前進，停在動物格答族語題、完成唸字和拼字任務，走到寶藏屋。也有單字卡和翻牌配對小遊戲，類似桌遊式的課堂語言學習遊戲。">
 <link rel="stylesheet" href="font.css">
 <style>
 /* VOICE 溫暖、童趣的部落小島　IDEA 和社會學習島同一套低多邊形 3D 島　PICTURE 山林島＋石板闖關路＋3D 動物
@@ -37,7 +38,7 @@ button.b:active{transform:translateY(2px);box-shadow:0 2px 0 #b5741e}
 button.b.sec{background:#fff;box-shadow:0 4px 0 #d9c7a3}button.b.green{background:#8fd16a;box-shadow:0 4px 0 #4f8a35}button.b.red{background:#f4a0a0;box-shadow:0 4px 0 #b85c5c}
 button.b:disabled{opacity:.45;cursor:not-allowed}
 #rollBtn{flex:1;font-size:calc(var(--u)*1.2)}
-#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(251,245,232,.94);border-radius:999px;padding:6px 16px;font-size:calc(var(--u)*.85);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.1);max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#helpbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(251,245,232,.94);border-radius:999px;padding:6px 16px;font-size:calc(var(--u)*.85);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.1);max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #tcorner{position:fixed;right:14px;bottom:12px;z-index:5;font-size:calc(var(--u)*.8);color:#6b4a2a;background:rgba(251,245,232,.92);border-radius:999px;padding:6px 12px;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.1)}
 #net{position:fixed;left:14px;bottom:12px;font-size:calc(var(--u)*.75);background:rgba(251,245,232,.9);border-radius:10px;padding:4px 10px}
 #mask{position:fixed;inset:0;background:rgba(30,40,40,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:10}
@@ -53,12 +54,12 @@ button.b:disabled{opacity:.45;cursor:not-allowed}
 .opt.ok{background:#d8f2c4;border-color:#4f8a35}.opt.bad{background:#f8d0d0;border-color:#b85c5c}.opt.dim{opacity:.45;pointer-events:none}
 .msg{font-size:calc(var(--u)*1.4);font-weight:900;min-height:1.6em;margin:6px 0}
 .msg.ok{color:#2f7a2a}.msg.bad{color:#b33}
-.hintrow{display:flex;gap:12px;justify-content:center;margin:10px 0;flex-wrap:wrap}
-.hintrow .h{background:#fff;border:3px solid #e2d3b2;border-radius:16px;padding:6px;width:calc(var(--u)*9);cursor:pointer;position:relative}
-.hintrow .h svg{width:calc(var(--u)*7);height:calc(var(--u)*5.6)}
-.hintrow .h .w{font-size:calc(var(--u)*1.3);visibility:hidden}.hintrow.rev .h .w{visibility:visible}
-.hintrow .h.ok{background:#d8f2c4;border-color:#4f8a35}.hintrow .h.bad{background:#f8d0d0;border-color:#b85c5c}
-.hintrow .h b{position:absolute;top:-.6em;left:-.4em;background:var(--green);color:#fff;border-radius:50%;width:1.6em;height:1.6em;line-height:1.6em}
+.m1cards{display:flex;gap:10px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.m1cards .h{flex:0 1 calc(var(--u)*9);min-width:0;max-width:31%;background:#fff;border:3px solid #e2d3b2;border-radius:16px;padding:6px 4px;cursor:pointer;position:relative;box-sizing:border-box}
+.m1cards .h svg{display:block;width:100%;height:auto;aspect-ratio:9/8}
+.m1cards .h .w{font-size:calc(var(--u)*1.2);min-height:1.4em;visibility:hidden;overflow-wrap:anywhere}.m1cards.rev .h .w{visibility:visible}
+.m1cards .h.ok{background:#d8f2c4;border-color:#4f8a35}.m1cards .h.bad{background:#f8d0d0;border-color:#b85c5c}
+.m1cards .h b{position:absolute;top:-.6em;left:-.4em;background:var(--green);color:#fff;border-radius:50%;width:1.6em;height:1.6em;line-height:1.6em}
 .seqw{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .seqw span{font-size:calc(var(--u)*1.8);background:#fff;border:3px dashed #e2d3b2;border-radius:12px;padding:2px 12px}
 .seqw span.done{background:#d8f2c4;border-style:solid;border-color:#4f8a35}
@@ -74,6 +75,23 @@ button.b:disabled{opacity:.45;cursor:not-allowed}
 .theme .ic{font-size:calc(var(--u)*2.6)}.theme b{display:block;font-size:calc(var(--u)*1.3)}.theme small{color:#7a5a3a}
 .theme.soon{opacity:.55;cursor:default;border-style:dashed}
 .levels{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0;font-weight:800}.levels small{width:100%;color:#7a5a3a;font-weight:500}
+.hhead{margin:0 0 4px!important}
+.curT{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-weight:800;color:#7a5a3a;font-size:calc(var(--u)*1.05);margin-bottom:10px}
+.tchip{font:inherit;font-weight:800;border:2px solid #e2d3b2;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}.tchip.on{border-color:var(--red);background:#fff5e6}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.hero .b{font-size:calc(var(--u)*1.45);padding:calc(var(--u)*.9) 8px;min-height:56px}
+.segs{background:#fff;border:2px solid #efe3c8;border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.seg span{font-weight:800;color:#7a5a3a;font-size:calc(var(--u)*.9);min-width:3.5em;text-align:right}
+.seg button{font:inherit;font-weight:800;font-size:calc(var(--u)*.95);border:2px solid #e2d3b2;background:#fbf5e8;border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.seg button.on{background:#8fd16a;border-color:#4f8a35}
+.segs small{color:#7a5a3a;font-size:calc(var(--u)*.8)}
+.minor{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}.minor .b{font-size:calc(var(--u)*.95);min-height:40px;padding:6px 12px}
+.more{margin-top:6px;text-align:left;border-top:1px dashed #e2d3b2;padding-top:6px}
+.more summary{cursor:pointer;font-weight:800;color:#8a6a44;font-size:calc(var(--u)*.9);list-style-position:inside;padding:6px 0}
+.soonList{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+.soonItem{font:inherit;font-size:calc(var(--u)*.85);border:2px dashed #e2d3b2;background:#fbf7ee;border-radius:12px;padding:6px 10px;color:#8a7a60;cursor:pointer}
+.soonItem small{display:block;font-size:.85em}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .mode{background:#fff;border:3px solid #e2d3b2;border-radius:18px;padding:14px;cursor:pointer}
 .mode:active{transform:scale(.98)}
@@ -94,6 +112,7 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
 .cnt button.sel{background:#8fd16a}
 .rank{font-size:calc(var(--u)*1.5);margin:4px 0}
 .sample{font-size:calc(var(--u)*.85);color:#b5741e}
+.anote{display:inline-block;font-size:calc(var(--u)*.9);color:#8a6a44;background:#f3ead6;border-radius:999px;padding:3px 10px;margin:4px 0}
 .tlink{text-align:right;margin-top:8px}.tlink a{font-size:calc(var(--u)*.8);color:#8a6a44;text-decoration:none;border-bottom:1px dashed #c9a46e;padding:6px 2px;display:inline-block}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#7fd3f0;font-size:20px;font-weight:900;color:#fff;z-index:20;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 
@@ -113,7 +132,7 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
 .mc.done{animation:pop .4s}
 .mstat{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:calc(var(--u)*1.1)}
 .mstat .on{background:#fff1b8;border-radius:10px;padding:0 8px;outline:2px solid #e0a83a}
-@media (max-width:900px){#hint{display:none}}
+@media (max-width:900px){#helpbar{display:none}}
 @media (max-width:700px){#hud{top:auto;bottom:50px;right:10px;min-width:0;width:calc(100vw - 20px)}#bar{top:auto;bottom:calc(50px + 140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -135,7 +154,7 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
   <div id="teams"></div>
   <div class="row"><div id="dice"></div><button class="b" id="rollBtn">🎲 擲骰子</button></div>
 </div>
-<div id="hint">拖曳旋轉・滾輪或雙指縮放・點動物看單字卡・空白鍵擲骰子</div>
+<div id="helpbar">拖曳旋轉・滾輪或雙指縮放・點動物看單字卡・空白鍵擲骰子</div>
 <div id="net"></div>
 <a id="tcorner" href="teacher.html" target="_blank" rel="noopener">👩‍🏫 老師請按這裡進入教師後台</a>
 <div id="mask"><div id="card"></div></div>
@@ -554,7 +573,7 @@ function hopTo(ti, i){
 const view = {az:0, el:.92, dist:64, target:new THREE.Vector3(0,1,0)};
 const goal = {az:0, el:.92, dist:64, target:new THREE.Vector3(0,1,0)};
 function fitDist(){ const a = innerWidth/innerHeight; return a < 1 ? 100 : a < 1.5 ? 80 : 70; }
-function homeView(){ goal.az = 0; goal.el = .95; goal.dist = fitDist(); goal.target.set(0,1,-1.5); $("#hint").textContent = "拖曳旋轉・滾輪或雙指縮放・點動物看單字卡・空白鍵擲骰子"; }
+function homeView(){ goal.az = 0; goal.el = .95; goal.dist = fitDist(); goal.target.set(0,1,-1.5); $("#helpbar").textContent = "拖曳旋轉・滾輪或雙指縮放・點動物看單字卡・空白鍵擲骰子"; }
 function follow(v){ goal.target.set(v.x, v.y, v.z); goal.dist = Math.min(goal.dist, 20); }
 function applyCam(){
   view.az += (goal.az-view.az)*.12; view.el += (goal.el-view.el)*.12; view.dist += (goal.dist-view.dist)*.1; view.target.lerp(goal.target, .1);
@@ -623,7 +642,7 @@ const LAST = () => P.length - 1;
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pickOthers = (k, n) => shuffle(KEYS.filter(x=>x!==k)).slice(0,n);
 const randKey = () => KEYS[Math.random()*KEYS.length|0];
-function show(html){ $("#card").classList.remove("wide"); $("#card").innerHTML = html; $("#mask").classList.add("show"); $("#card").scrollTop = 0; }
+function show(html){ $("#card").classList.remove("wide"); $("#card").dataset.view = ""; $("#card").innerHTML = html; $("#mask").classList.add("show"); $("#card").scrollTop = 0; }
 function hide(){ $("#mask").classList.remove("show"); }
 const playBtn = (k, id="pl", label="🔊 聽發音") => hasAudio(k) ? `<button class="b sec" id="${id}">${label}</button>` : "";
 function setTheme(t){ theme = t; KEYS = t.words.slice(); buildPath(t); $("#themeName").textContent = `${t.icon} ${t.name}・${t.area}`; try{ localStorage.setItem("truku_theme", t.id); }catch(e){} }
@@ -636,28 +655,40 @@ function renderPanel(){
 }
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function setDice(n){ $("#dice").innerHTML = [...Array(9)].map((_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join(""); }
-function netInfo(n){ $("#net").textContent = n < 0 ? "⚠️ 連不到資料庫，暫時沒有發音" : `${ONLINE?"雲端資料庫":"本機示範模式"}・已載入 ${n} 個發音`; }
+function netInfo(){ const n = Object.keys(AUDIO).length;
+  $("#net").textContent = AUDIO_STATE === "loading" ? "🔄 發音載入中…" : AUDIO_STATE === "error" ? "⚠️ 發音載入失敗（請檢查網路後重新整理）"
+    : n === 0 ? "🔇 尚未提供真人發音（老師在教師後台錄好後才會有聲音）" : `🔊 已有 ${n} / ${ALLKEYS.length} 個真人發音`; }
+/* 某個字的發音狀態說明（沒有錄音就照實說，不用機器念） */
+function audioStatus(k){ if (hasAudio(k)) return "";
+  return AUDIO_STATE === "loading" ? "🔄 發音載入中…" : AUDIO_STATE === "error" ? "⚠️ 發音載入失敗" : "🔇 尚未提供真人發音"; }
+function audioNote(keys){ if (keys.some(hasAudio)) return ""; const t = audioStatus(keys[0]); return t ? `<div class="anote">${t}</div>` : ""; }
 
 /* 首頁：選主題＋選模式 */
+let playMode = "solo"; try { playMode = localStorage.getItem("truku_mode") || "solo"; } catch(e){}
 function home(){
   teams = []; me = null; placeTokens(); renderPanel(); $("#rollBtn").disabled = true; homeView();
-
-  show(`<h2>🏝️ 太魯閣族語學習島</h2><div class="sub">選一條路線，從部落小教室出發，走到寶藏屋！</div>
-    <div class="themes">${THEMES.map(t=>`<div class="theme ${t.words.length?"":"soon"} ${t.id===theme.id?'sel':''}" data-t="${t.id}"><div class="ic">${t.icon}</div><b>${esc(t.name)}${done[t.id]?" 🔥":""}</b><small>${esc(t.area)}・${t.words.length?esc(t.desc):"即將開放"}</small></div>`).join("")}</div>
-    <div class="levels"><span>難度：</span><button class="b ${level==="easy"?"green":"sec"}" data-l="easy">🌱 新手</button><button class="b ${level==="normal"?"green":"sec"}" data-l="normal">🌳 挑戰</button>
-      <small>${level==="easy"?"答錯可以再選、不退格，每題都有提示":"答錯退 2 格，用提示就拿不到星星"}</small></div>
-    <div class="modes">
-      <div class="mode" id="mSolo"><div class="ic">🧒</div><h3>個人闖關</h3><p>用自己的名字登入，一個人在平板上玩，成績會記錄下來</p></div>
-      <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，老師當裁判</p></div>
+  const ready = THEMES.filter(t => t.words.length), soon = THEMES.filter(t => !t.words.length);
+  const seg = (key, val, label) => `<button class="${(key==="m"?playMode:level)===val?"on":""}" data-${key}="${val}">${label}</button>`;
+  show(`<h2 class="hhead">🏝️ 太魯閣族語學習島</h2>
+    <div class="curT">${ready.length>1 ? ready.map(t=>`<button class="tchip ${t.id===theme.id?"on":""}" data-t="${t.id}">${t.icon} ${esc(t.name.replace("路線",""))}島</button>`).join("") : `${theme.icon} ${esc(theme.name.replace("路線",""))}島・${esc(theme.area)}・${KEYS.length} 個單字${done[theme.id]?" 🔥":""}`}</div>
+    <div class="hero"><button class="b green" id="go1">▶ 開始學習</button><button class="b sec" id="hw">🔊 先聽單字</button></div>
+    <div class="segs">
+      <div class="seg"><span>怎麼玩</span>${seg("m","solo","🧒 個人練習")}${seg("m","group","👥 全班分組")}</div>
+      <div class="seg"><span>難度</span>${seg("l","easy","🌱 新手")}${seg("l","normal","🌳 挑戰")}</div>
+      <small id="segHint">${playMode==="solo"?"用自己的名字登入，成績會記錄下來":"大螢幕分 1～4 組輪流擲骰子，老師當裁判"}・${level==="easy"?"答錯可以再選、不退格":"答錯退 2 格，用提示拿不到星星"}</small>
     </div>
-    <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hm">🃏 翻牌配對</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
-    ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}
+    <div class="minor"><button class="b sec" id="hm">🃏 翻牌配對</button><button class="b sec" id="hv">🏝️ 逛逛小島</button></div>
+    ${soon.length?`<details class="more"><summary>其他路線（${soon.length} 條即將開放）</summary><div class="soonList">${soon.map(t=>`<button class="soonItem" data-t="${t.id}">${t.icon} ${esc(t.name)}<small>${esc(t.area)}</small></button>`).join("")}</div></details>`:""}
+    ${ONLINE?"":'<div class="sample">本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}
     <div class="tlink"><a href="teacher.html" target="_blank" rel="noopener">👩‍🏫 老師請按這裡進入教師後台</a></div>`);
-  document.querySelectorAll(".theme[data-t]").forEach(el => el.onclick = () => { const t = THEMES.find(x=>x.id===el.dataset.t);
-    if (!t.words.length){ hide(); const c = zoneCenter(t); goal.target.set(c.x,c.y,c.z); goal.dist = 30; $("#hint").textContent = `${t.icon} ${t.name.replace("路線","")}島（${t.area}）即將開放，按「🏠 首頁」回去選島`; return; }
-    setTheme(t); home(); });
-  document.querySelectorAll(".levels button").forEach(b => b.onclick = () => { level = b.dataset.l; try{ localStorage.setItem("truku_level", level); }catch(e){} home(); });
-  $("#mSolo").onclick = loginNames; $("#mGroup").onclick = groupSetup; $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide; $("#hm").onclick = memorySetup;
+  const card = $("#card");
+  card.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { playMode = b.dataset.m; try{ localStorage.setItem("truku_mode", playMode); }catch(e){} home(); });
+  card.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { level = b.dataset.l; try{ localStorage.setItem("truku_level", level); }catch(e){} home(); });
+  card.querySelectorAll(".tchip").forEach(b => b.onclick = () => { setTheme(THEMES.find(x=>x.id===b.dataset.t)); home(); });
+  card.querySelectorAll(".soonItem").forEach(b => b.onclick = () => { const t = THEMES.find(x=>x.id===b.dataset.t);
+    hide(); const c = zoneCenter(t); goal.target.set(c.x,c.y,c.z); goal.dist = 30; $("#helpbar").textContent = `${t.icon} ${t.name.replace("路線","")}島（${t.area}）即將開放，按「🏠 首頁」回去選島`; });
+  $("#go1").onclick = () => playMode === "group" ? groupSetup() : loginNames();
+  $("#hw").onclick = () => wordCard(KEYS[0]); $("#hv").onclick = hide; $("#hm").onclick = memorySetup;
 }
 async function loginNames(){
   show(`<h2>🧒 你是誰？</h2><div class="sub">點自己的名字</div><div class="names" id="nm">載入名單中…</div><div class="btns"><button class="b sec" id="bk">◀ 回首頁</button></div>`);
@@ -747,7 +778,7 @@ function quiz(t, k){
   return new Promise(resolve=>{
     const type = Math.random() < .5 ? "pic" : "word", opts = shuffle([k, ...pickOthers(k,3)]);
     const head = type === "pic" ? `<div class="sub">${esc(t.name)}　看圖選出正確的太魯閣語</div><div>${svgOf(k,"big")}</div>`
-      : `<div class="sub">${esc(t.name)}　這個太魯閣語是哪一種動物？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k)}</div>`;
+      : `<div class="sub">${esc(t.name)}　這個太魯閣語是哪一種動物？</div><div class="wordbig word">${k}</div><div class="rec">${playBtn(k) || `<span class="anote">${audioStatus(k)}</span>`}</div>`;
     const body = opts.map(o=> type==="pic" ? `<div class="opt word" data-k="${o}">${o}</div>` : `<div class="opt" data-k="${o}">${svgOf(o)}<span style="font-size:.75em">${A[o].zh}</span></div>`).join("");
     show(`<h2>🐾 動物格挑戰 <small style="font-size:.5em">${level==="easy"?"🌱 新手":"🌳 挑戰"}</small></h2>${head}<div class="opts">${body}</div>${hintRow(k)}<div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
     if ($("#pl")){ $("#pl").onclick=()=>play(k); play(k); }
@@ -774,15 +805,16 @@ function soloMission(t, m){
       show(`<h2>⭐ 任務 1：唸出三個字</h2><div class="sub">照順序點出這 3 個族語單字的動物！（先唸唸看再點）</div>
         <div class="seqw">${order.map((k,i)=>`<span id="sq${i}" class="word">${k}</span>`).join("")}</div>
         <div class="rec">${order.some(hasAudio)?'<button class="b sec" id="pl">🔊 依序播放</button>':''}</div>
-        <div class="hintrow" id="hint">${shuffle(ks).map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+        <div class="m1cards" id="m1cards">${shuffle(ks).map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
         <div class="msg" id="msg"></div><div class="btns" id="nx"></div>`);
+      const box1 = $("#card").querySelector("#m1cards");
       if ($("#pl")) $("#pl").onclick = ()=>playSeq(order);
-      document.querySelectorAll("#hint .h").forEach(el=>el.onclick=()=>{
+      box1.querySelectorAll(".h").forEach(el=>el.onclick=()=>{
         if (step>=order.length || el.classList.contains("ok")) return;
         const want = order[step];
         if (el.dataset.k === want){ el.classList.add("ok"); el.innerHTML += `<b>${step+1}</b>`; $("#sq"+step).classList.add("done"); play(want); sfx("ok"); step++; }
         else { miss = true; sfx("bad"); el.classList.add("bad"); setTimeout(()=>el.classList.remove("bad"),500); }
-        if (step===order.length){ const ok = !miss; record(order.join(","), "任務1", ok); $("#hint").classList.add("rev");
+        if (step===order.length){ const ok = !miss; record(order.join(","), "任務1", ok); box1.classList.add("rev");
           $("#msg").className = "msg "+(ok?"ok":"bad"); $("#msg").textContent = ok ? "全部一次答對！⭐+2" : "完成了！下次試試一次都不點錯";
           $("#nx").innerHTML = `<button class="b green" id="ok">繼續</button>`; $("#ok").onclick = ()=>end(ok); }
       });
@@ -829,10 +861,10 @@ function groupMission(t, m){
     const done = async (ok, move)=>{ hide(); if(ok) await bonus(t, 2, move); resolve(); };
     if (m === 0){ const prev = prevAnimals(t.pos, 3);
       show(`<h2>⭐ 任務 1：唸出三個字</h2><div class="sub">${esc(t.name)}　請唸出這 3 個動物的太魯閣語！</div>
-        <div class="hintrow" id="hint">${prev.map(k=>`<div class="h">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
-        <div class="btns"><button class="b sec" id="rv">👀 看答案${prev.some(hasAudio)?"＋聽發音":""}</button></div>
+        <div class="m1cards" id="m1cards">${prev.map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+        <div class="btns"><button class="b sec" id="rv">👀 看答案${prev.some(hasAudio)?"＋聽發音":""}</button></div>${audioNote(prev)}
         <div class="btns"><button class="b green" id="y">✔ 全部唸對（⭐+2）</button><button class="b red" id="n">✘ 還要加油</button></div>`);
-      $("#rv").onclick = ()=>{ $("#hint").classList.add("rev"); playSeq(prev, 1400); };
+      $("#rv").onclick = ()=>{ $("#card").querySelector("#m1cards").classList.add("rev"); $("#rv").textContent = "✔ 答案已顯示"; $("#rv").disabled = true; if (prev.some(hasAudio)) playSeq(prev.filter(hasAudio), 1400); };
       $("#y").onclick = ()=>done(true); $("#n").onclick = ()=>done(false);
     } else if (m === 1){ const k = randKey(); let open = false;
       show(`<h2>⭐ 任務 2：比手畫腳</h2><div class="sub">${esc(t.name)}　派一位同學上台比手畫腳，其他人用太魯閣語猜！</div>
@@ -963,18 +995,18 @@ function memoryPlay(pairs, players, names){
     $("#card").classList.remove("wide");
     show(`<h2>🃏 全部配對完成！</h2>${head}
       <div class="sub" style="margin-top:10px">剛剛配到的單字：</div>
-      <div class="hintrow rev">${keys.map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
+      <div class="m1cards rev" id="memDone">${keys.map(k=>`<div class="h" data-k="${k}">${svgOf(k)}<div class="w word">${k}</div></div>`).join("")}</div>
       <div class="btns"><button class="b green" id="ag">再玩一次</button><button class="b sec" id="st">換設定</button><button class="b sec" id="qt">結束</button></div>`);
-    document.querySelectorAll(".hintrow .h").forEach(el => el.onclick = () => play(el.dataset.k));
+    $("#card").querySelectorAll("#memDone .h").forEach(el => el.onclick = () => play(el.dataset.k));
     $("#ag").onclick = () => memoryPlay(pairs, players, names); $("#st").onclick = memorySetup; $("#qt").onclick = memoryExit;
   }
 }
 
 let myRec = null, myUrl = {};
 function wordCard(k){
-  const i = KEYS.indexOf(k);
+  const i = KEYS.indexOf(k); setTimeout(() => { $("#card").dataset.view = "word"; $("#card").dataset.k = k; }, 0);
   show(`<h2>📖 單字卡　${i+1} / ${KEYS.length}</h2><div>${svgOf(k,"big")}</div><div class="wordbig word">${k}</div><div class="zhbig">${A[k].zh}</div>
-    <div class="rec">${hasAudio(k)?'<button class="b sec" id="pl">🔊 聽老師唸</button>':'<span>（老師還沒錄這個字）</span>'}
+    <div class="rec">${hasAudio(k)?'<button class="b sec" id="pl">🔊 聽真人發音</button>':`<span class="anote">${audioStatus(k)}</span>`}
       <button class="b sec" id="me">🎤 我來唸唸看</button><button class="b sec" id="mp" style="display:${myUrl[k]?'':'none'}">▶ 聽我唸的</button><span id="ri"></span></div>
     <div class="btns"><button class="b sec" id="pv">◀ 上一個</button><button class="b green" id="cl">關閉</button><button class="b sec" id="nxw">下一個 ▶</button></div>`);
   if ($("#pl")) $("#pl").onclick = ()=>play(k);
@@ -1006,7 +1038,7 @@ window.__dbg = { memorySetup, memoryPlay, get t(){ return teams[0]; }, soloMissi
   resize(); homeView(); Object.assign(view, {az:goal.az, el:goal.el, dist:goal.dist}); view.target.copy(goal.target);
   setDice(1); renderPanel(); $("#rollBtn").disabled = true; loop(); home();
   document.getElementById("loading").remove();
-  loadAudio().then(netInfo);
+  netInfo(); loadAudio().then(() => { netInfo(); if ($("#mask").classList.contains("show") && $("#card").dataset.view === "word") wordCard($("#card").dataset.k); });
 })();
 }
 </script>

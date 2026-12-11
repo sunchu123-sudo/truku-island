@@ -68,9 +68,11 @@ function play(k) {
 }
 function playUrl(url) { try { player.pause(); player.src = url; const p = player.play(); if (p) p.catch(() => {}); } catch (e) {} }
 async function playSeq(keys, gap = 1300) { for (const k of keys) { play(k); await sleep(gap); } }
+var AUDIO_STATE = "loading";   // loading（載入中）／ready（載入完成，可能 0 個）／error（載入失敗）
 async function loadAudio() {
-  try { const r = await api("audio"); Object.keys(AUDIO).forEach(k => delete AUDIO[k]); Object.assign(AUDIO, r.audio || {}); return Object.keys(AUDIO).length; }
-  catch (e) { return -1; }
+  AUDIO_STATE = "loading";
+  try { const r = await api("audio"); Object.keys(AUDIO).forEach(k => delete AUDIO[k]); Object.assign(AUDIO, r.audio || {}); AUDIO_STATE = "ready"; return Object.keys(AUDIO).length; }
+  catch (e) { AUDIO_STATE = "error"; return -1; }
 }
 
 /* ---------- 錄音 → 轉成 WAV（電腦、iPad 都能播放） ---------- */

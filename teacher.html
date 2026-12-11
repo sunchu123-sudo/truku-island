@@ -76,7 +76,8 @@ function main(tab){
 let rec = null, recKey = null;
 async function recView(){
   $("#m").innerHTML = `<p class="tip">按「🎙️ 錄音」→ 清楚唸出單字 → 按「⏹️ 停止」→ 試聽 → 滿意就按「☁️ 儲存」。頭尾的空白會自動剪掉，存好後學生的平板會播放這個發音。</p><div id="g">載入中…</div>`;
-  await loadAudio();
+  const n = await loadAudio();
+  if (n < 0) $("#m").insertAdjacentHTML("afterbegin", '<p class="tip" style="border-color:#c0392b;background:#fdecea">⚠️ 讀不到雲端的發音資料（載入失敗）。請檢查網路後重新整理；下面顯示的「尚未錄音」不一定正確。</p>');
   const card = k=>`<div class="wc ${hasAudio(k)?'has':''}" id="c_${k}">${svgOf(k)}<div class="w word">${k}</div><div class="z">${A[k].zh}</div>
     <div class="st" id="s_${k}">${hasAudio(k)?'✅ 已有發音':'尚未錄音'}</div>
     <div class="acts"><button class="b rec" data-a="rec" data-k="${k}">🎙️ 錄音</button><button class="b sec" data-a="play" data-k="${k}" ${hasAudio(k)?'':'disabled'}>🔊 試聽</button>
