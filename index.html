@@ -93,6 +93,7 @@ input.tn{font:inherit;font-size:calc(var(--u)*1.2);padding:6px 10px;border:2px s
 .cnt button.sel{background:#8fd16a}
 .rank{font-size:calc(var(--u)*1.5);margin:4px 0}
 .sample{font-size:calc(var(--u)*.85);color:#b5741e}
+.tlink{text-align:right;margin-top:8px}.tlink a{font-size:calc(var(--u)*.8);color:#8a6a44;text-decoration:none;border-bottom:1px dashed #c9a46e;padding:6px 2px;display:inline-block}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#7fd3f0;font-size:20px;font-weight:900;color:#fff;z-index:20;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 
 #card.wide{width:min(98vw,1100px)}
@@ -647,7 +648,8 @@ function home(){
       <div class="mode" id="mGroup"><div class="ic">👨‍👩‍👧‍👦</div><h3>全班分組</h3><p>大螢幕上分 1～4 組輪流擲骰子，老師當裁判</p></div>
     </div>
     <div class="btns"><button class="b sec" id="hw">📖 先複習單字卡</button><button class="b sec" id="hm">🃏 翻牌配對</button><button class="b sec" id="hv">🏝️ 先逛逛小島</button></div>
-    ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}`);
+    ${ONLINE?"":'<div class="sample">目前是本機示範模式（還沒連上雲端資料庫），名單是範例：1 號學生的 PIN 是 1111</div>'}
+    <div class="tlink"><a href="teacher.html" target="_blank" rel="noopener">👩‍🏫 老師請按這裡進入教師後台</a></div>`);
   document.querySelectorAll(".theme[data-t]").forEach(el => el.onclick = () => { const t = THEMES.find(x=>x.id===el.dataset.t);
     if (!t.words.length){ hide(); const c = zoneCenter(t); goal.target.set(c.x,c.y,c.z); goal.dist = 30; $("#hint").textContent = `${t.icon} ${t.name.replace("路線","")}島（${t.area}）即將開放，按「🏠 首頁」回去選島`; return; }
     setTheme(t); home(); });
