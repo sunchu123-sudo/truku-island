@@ -6,7 +6,7 @@
 <title>太魯閣族語學習島｜老師後台</title>
 <link rel="stylesheet" href="font.css">
 <style>
-/* VOICE 溫和、實用的教師工具　IDEA 部落教室的點名簿＋錄音板　PICTURE 10 張單字錄音卡
+/* VOICE 溫和、實用的教師工具　IDEA 部落教室的點名簿＋錄音板　PICTURE 依主題分組的單字錄音卡
    COLOUR 山林綠為主、木頭棕輔助、紅色只標示錄音中　TYPE Noto Sans TC＋Comic Relief（族語）　LAYOUT 上方分頁，卡片格線，表格可捲動 */
 :root{color-scheme:light;--bg:#f4efe0;--ink:#3e2a16;--card:#fffdf6;--line:#d9c7a3;--green:#4f7a3a;--brown:#6b4423;--red:#c0392b}
 *{box-sizing:border-box;min-width:0}
@@ -59,7 +59,7 @@ h2{font-size:20px;margin:26px 0 10px}h3{font-size:16px}
 <header><h1>🌿 太魯閣族語學習島｜老師後台</h1><span id="mode"></span><a href="index.html">回到遊戲 ▸</a></header>
 <div id="app"></div>
 <script src="config.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261211-plants"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -94,7 +94,7 @@ async function recView(){
   const pending = {};
   $("#g").onclick = async e=>{
     const b = e.target.closest("button"); if(!b) return;
-    const k = b.dataset.k, a = b.dataset.a, st = $("#s_"+k), card = $("#c_"+k);
+    const k = b.dataset.k, a = b.dataset.a, st = document.getElementById("s_"+k), card = document.getElementById("c_"+k);
     const btn = n => card.querySelector(`[data-a="${n}"]`);
     if (a==="rec"){
       if (rec && rec.recording){
