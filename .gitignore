@@ -1,0 +1,9 @@
+# 本機暫存
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+# 不要把真實學生資料、密碼放進這個公開 repo
+*.xlsx
+*.csv
+.env
